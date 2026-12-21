@@ -3,7 +3,7 @@
 Portée : les pages publiques + la page 404. **Le portail n'a pas été touché** (`public/portal/*`, `api/*`, `middleware.js`, `portal.css`).
 
 ## Ce qui a changé
-- `/` (index) redevient le site de l'association, entièrement redessiné. La page **Youth Impact** est conservée en archive sur `/youth-impact` (noindex) ; `scripts/build.js` pointe désormais vers ce fichier pour le compteur et les billets.
+- `/` (index) redevient le site de l'association, entièrement redessiné. La page **Youth Impact** et tout son code (admin, API, étape de build) sont archivés dans `archive/youth-impact-2026-12-21/` (voir son README).
 - Pages : index, a-propos, valeurs, strategie, evenements, partenaires, rejoindre, contact, 404. Textes, adresses e-mail, titres et métadonnées d'origine conservés.
 - Les anciennes URL `legacy-*.html` restent valides : ce sont maintenant de simples redirections vers les nouvelles pages (le portail et les pages de clubs y renvoient encore). Les anciennes pages sont archivées dans `archive/legacy-site-before-redesign/` (hors déploiement).
 - `build.js` remplit maintenant la liste des clubs dans `rejoindre.html` (avant : `legacy-rejoindre.html`). Les marqueurs `CLUB_CARDS_START / END` sont conservés.
