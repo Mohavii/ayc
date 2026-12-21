@@ -1,0 +1,295 @@
+/* ==========================================================================
+   Accueil : héros photo et éléments partagés de la page d'accueil
+   Repris des aperçus (hero-spark.css, hero-porte.css) une fois « La porte »
+   choisie : mots masqués, mot tournant, boutons à point, apparitions vives,
+   appel final en arche, navigation visible. Thème clair seulement.
+   ========================================================================== */
+
+/* ---------- Mots masqués et mot tournant ---------- */
+/* Titre : chaque mot monte de derrière un masque (d'après « Text Reveal (Mask) », 21st.dev) */
+.sp-w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .12em;margin:0 -.04em -.12em}
+.sp-w > span{display:inline-block;transform-origin:0 100%}
+/* Mot tournant : les cinq axes (d'après « Text Cycle » et « Word Rotate », 21st.dev).
+   Il a sa propre ligne ; sa boîte s'élargit ou se resserre vers le mot suivant,
+   les lettres sortent vers le haut et entrent par le bas, en flou, une à une. */
+.sp-w--rot{display:block;width:max-content;margin-inline:auto}
+.sp-rot{position:relative;display:inline-block;vertical-align:top;color:#A8CBF7}
+.sp-rot.is-ready{height:1.02em}
+.sp-rot.is-ready .sp-rot__word{position:absolute;left:50%;top:0;translate:-50% 0;white-space:nowrap}
+/* rotation : chaque lettre roule comme sur un tambour ; l'ancien mot part
+   vers le haut en s'écrasant, le nouveau arrive par le bas. Uniquement des
+   transformations 2D : une version en rotateX 3D (47 calques permanents)
+   figeait la page jusqu'à 0,9 s à chaque changement de mot. */
+.sp-rot__word{display:inline-block}
+.sp-l{display:inline-block;white-space:pre;transform-origin:50% 50%;
+  transition:transform .36s cubic-bezier(.65,0,.25,1),opacity .2s ease;transition-delay:calc(var(--n) * 14ms)}
+.sp-rot__word:not(.is-on) .sp-l{opacity:0;transform:translateY(.62em) scaleY(.3)}
+.sp-rot__word.is-out .sp-l{opacity:0;transform:translateY(-.62em) scaleY(.3)}
+/* mot au repos (ni affiché ni en sortie) : caché, remis en place sans transition */
+.sp-rot__word:not(.is-on):not(.is-out){visibility:hidden}
+.sp-rot__word:not(.is-on):not(.is-out) .sp-l{transition:none}
+
+/* ---------- Entrée du titre ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .sp-w > span{animation:sp-rise .5s cubic-bezier(.16,1,.3,1) both}
+  .sp-w:nth-child(1) > span{animation-delay:0s}
+  .sp-w:nth-child(2) > span{animation-delay:.05s}
+  .sp-w:nth-child(3) > span{animation-delay:.1s}
+}
+@keyframes sp-rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes sp-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .sp-l{transition:none}
+}
+
+/* Apparitions plus vives : moins de course, moins d'attente entre les mots.
+   (accueil.js les déclenche aussi plus tôt, dès que le bloc entre.) */
+.js [data-words].is-in .w__in{transition-duration:.46s;transition-delay:calc(var(--i) * 22ms)}
+.js [data-reveal]{transform:translateY(16px)}
+.js [data-reveal].is-in{transition-duration:.42s;transition-delay:calc(var(--d,0) * .5ms)}
+.js [data-stagger]>*{transform:translateY(16px)}
+.js [data-stagger].is-in>*{transition-duration:.4s;transition-delay:calc(var(--i,0) * 35ms)}
+
+@media (prefers-reduced-motion:reduce){.path__media img,.path__arw{transition:none}}
+
+/* ==========================================================================
+   Héros : une grande photo, comme CARE (care.org) et Equal Opportunity
+   Le sujet à droite, un voile bleu de marque qui monte depuis la gauche, le
+   titre en blanc, très gras, un seul bouton principal bien visible (orange,
+   la couleur de la scolarité) et un lien secondaire. Les cinq axes sont des
+   onglets en bas : la photo, le mot du titre et sa couleur changent ensemble ;
+   un trait se remplit sous l'onglet en cours jusqu'au changement suivant.
+   ========================================================================== */
+
+
+.ph{--ax-1:#E8703A;--ax-2:#C22B3E;--ax-3:#1E9350;--ax-4:#1D3A5F;--ax-5:#F0A831;--step:3s;
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:min(100svh,920px);padding:calc(var(--header-h) + 48px) 0 clamp(28px,3.5vw,44px);background:#0B2252;color:#fff}
+
+/* les photos : à droite, en fondu de l'une à l'autre, avec un lent zoom */
+.ph__shots{position:absolute;inset:0 0 0 auto;width:min(64%,1000px);z-index:-2;margin:0;padding:0;list-style:none}
+.ph__shot{position:absolute;inset:0;opacity:0;transition:opacity .9s var(--ease-out)}
+.ph__shot.is-on{opacity:1}
+.ph__shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.06);transition:transform 6s linear}
+.ph__shot.is-on img{transform:scale(1)}
+/* le voile : un seul dégradé depuis la gauche ; la photo garde ses couleurs */
+.ph::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#0B2252 0%,#0B2252 36%,rgba(11,34,82,.7) 48%,rgba(11,34,82,0) 66%),
+             linear-gradient(0deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 24%),
+             linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 16%)}
+/* (ombres neutres, sans teinte, juste sous le menu et sous les onglets pour qu'ils restent lisibles) */
+/* trame d'arches du logo, à peine visible sur le bleu */
+.ph::after{content:"";position:absolute;inset:0 50% 0 0;z-index:-1;pointer-events:none;opacity:.6;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='220' viewBox='0 0 140 220'%3E%3Cpath d='M10 220V80a60 60 0 0 1 120 0V220' fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='1.5'/%3E%3C/svg%3E") left top/140px 220px;
+  -webkit-mask:linear-gradient(90deg,#000 30%,transparent);mask:linear-gradient(90deg,#000 30%,transparent)}
+
+.ph__inner{display:flex;flex-direction:column;gap:clamp(40px,7vh,88px)}
+.ph__text{max-width:48rem}
+.ph__title{margin:0;font-family:var(--font-display);font-weight:600;color:#fff;
+  font-size:clamp(2.6rem,1.1rem + 4.6vw,5.4rem);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
+/* le mot qui roule : sa ligne, à gauche, dans la couleur de l'axe éclaircie pour le bleu */
+.ph .sp-w--rot{display:block;width:auto;margin-inline:0}
+.ph .sp-rot.is-ready{display:block;height:1.02em}
+.ph .sp-rot.is-ready .sp-rot__word{left:0;translate:none}
+.ph .sp-rot__word:nth-child(1){color:#F08A55}
+.ph .sp-rot__word:nth-child(2){color:#FF8F9C}
+.ph .sp-rot__word:nth-child(3){color:#5FD08E}
+.ph .sp-rot__word:nth-child(4){color:#A8CBF7}
+.ph .sp-rot__word:nth-child(5){color:#F0A831}
+.ph__lede{max-width:34rem;margin:clamp(18px,2.2vw,26px) 0 0;color:rgba(255,255,255,.9);font-size:clamp(1.05rem,1.3vw,1.22rem);line-height:1.55;text-wrap:pretty}
+
+.ph__actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;margin-top:clamp(26px,3vw,36px)}
+
+
+
+/* onglets des axes */
+.ph__axes{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,20px)}
+.ph__ax{--c:#F08A55;position:relative;display:flex;align-items:baseline;gap:10px;min-height:52px;padding:14px 0 0;border:0;background:none;color:rgba(255,255,255,.62);
+  font-family:var(--font-display);font-weight:500;font-size:1rem;text-align:left;cursor:pointer;transition:color .3s}
+.ph__ax:nth-child(2){--c:#FF8F9C}
+.ph__ax:nth-child(3){--c:#5FD08E}
+.ph__ax:nth-child(4){--c:#A8CBF7}
+.ph__ax:nth-child(5){--c:#F0A831}
+.ph__ax b{font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--c)}
+/* le rail, et le trait qui s'y remplit pendant l'axe en cours */
+.ph__ax::before,.ph__ax::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px}
+.ph__ax::before{background:rgba(255,255,255,.22)}
+.ph__ax::after{background:var(--c);transform:scaleX(0);transform-origin:0 50%}
+.ph__ax:hover{color:#fff}
+.ph__ax.is-on{color:#fff;cursor:default}
+.ph__ax.is-on::after{transform:none}
+.ph.is-timing .ph__ax.is-on::after{animation:ph-fill var(--step) linear both}
+.ph.is-held .ph__ax.is-on::after{animation-play-state:paused}
+.ph__ax:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:4px}
+@keyframes ph-fill{from{transform:scaleX(0)}to{transform:none}}
+
+/* ---------- entrée ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .ph__lede{animation:sp-in .4s var(--ease-out) .16s both}
+  .ph__actions{animation:sp-in .4s var(--ease-out) .24s both}
+  .ph__axes{animation:sp-in .45s var(--ease-out) .36s both}
+  .ph__shots{animation:ph-photo 1.1s cubic-bezier(.16,1,.3,1) both}
+}
+@keyframes ph-photo{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .ph__shot,.ph__shot img,.ph__ax{transition:none}
+  .ph__shot img{transform:none}
+}
+
+/* ---------- repères, juste sous la photo ---------- */
+.ph-proof{padding:clamp(32px,4vw,52px) 0;background:var(--bg);border-bottom:1px solid var(--line)}
+
+/* ---------- repères : quatre chiffres, séparés par un filet ---------- */
+.sp__awards{display:flex;justify-content:center;margin:0;padding:0;list-style:none}
+.sp-award{--i:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 clamp(24px,4vw,64px);text-align:center}
+.sp-award + .sp-award{border-left:1px solid var(--line)}
+.sp-award__t{margin:0;font-family:var(--font-display);font-weight:500;font-size:1.75rem;line-height:1.1;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sp-award__d{margin:4px 0 0;font-size:.9rem;line-height:1.3;color:var(--ink-3);white-space:nowrap}
+/* entrée : une montée courte, en léger décalé (le chiffre compte, voir accueil.js) */
+.js .sp-award{opacity:0;transform:translateY(8px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out);transition-delay:calc(var(--i) * 45ms)}
+.js .sp__awards.is-in .sp-award{opacity:1;transform:none}
+
+/* ---------- tablette et téléphone ---------- */
+@media (max-width:1079px){
+  .sp__awards{display:grid;grid-template-columns:repeat(2,max-content);justify-content:center;row-gap:32px}
+  .sp-award:nth-child(odd){border-left:0}
+}
+/* mobile : la photo occupe le haut, nette, et se fond dans le bleu nuit sous le texte.
+   Chaque photo est cadrée sur ses visages. */
+@media (max-width:991px){
+  .ph__shots{width:100%;bottom:auto;height:62%}
+  .ph__shot img{object-position:var(--fx,50%) 22%}
+  .ph__shot:nth-child(1){--fx:28%}
+  .ph__shot:nth-child(3){--fx:68%}
+  .ph__shot:nth-child(4){--fx:45%}
+  .ph__shot:nth-child(5){--fx:84%}
+  .ph::before{background:linear-gradient(180deg,rgba(11,34,82,.55) 0%,rgba(11,34,82,0) 14%,rgba(11,34,82,0) 24%,rgba(11,34,82,.78) 38%,#0B2252 56%)}
+  .ph__axes{grid-template-columns:repeat(6,auto);justify-content:start;gap:8px 22px;padding-right:72px}
+}
+@media (max-width:575px){
+  .ph{min-height:min(100svh,820px)}
+  .ph__actions{flex-direction:column;align-items:stretch;gap:8px}
+  .ph__actions .xb{width:100%}
+  .ph__actions .xl{justify-content:center}
+  .ph__axes{display:flex;flex-wrap:nowrap;gap:6px;overflow:visible;padding-right:64px}
+  .ph__ax{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;font-size:0}
+  .ph__ax b{font-size:.82rem}
+  .ph__pause{flex:0 0 44px}
+  .sp__awards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 8px;width:100%}
+  .sp-award{padding:0 24px}
+  .sp-award > svg{width:16px;height:64px;top:4px}
+  .sp-award__t{font-size:1.4rem}
+  .sp-award__d{font-size:.8rem;white-space:normal}
+}
+
+
+/* ==========================================================================
+   Le reste de la page : chemins, transitions de section, défilement, curseur
+   ========================================================================== */
+
+/* ---------- pause de la rotation (tout ce qui bouge seul doit pouvoir s'arrêter) ----------
+   Deux barres qui pivotent en triangle, et retour. */
+.ph__pause{order:-1;align-self:end;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);
+  background:rgba(7,20,52,.35);color:#fff;cursor:pointer;transition:border-color .25s,background-color .25s,transform .2s var(--ease-out)}
+.ph__pause:hover{border-color:#fff;background:rgba(255,255,255,.14)}
+.ph__pause:active{transform:scale(.9)}
+.ph__pause:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ph__pause svg{width:16px;height:16px;fill:currentColor;overflow:visible}
+.ph__pz,.ph__pl{transform-box:fill-box;transform-origin:center;transition:opacity .2s,transform .35s var(--ease-out)}
+.ph__pl{opacity:0;transform:scale(.4) rotate(-90deg)}
+.ph__pause[aria-pressed="true"] .ph__pz{opacity:0;transform:scale(.4) rotate(90deg)}
+.ph__pause[aria-pressed="true"] .ph__pl{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ph__pause{display:none}}
+
+/* ---------- trois chemins, un par public (élève, école sans club, partenaire) ---------- */
+.h-rows{padding-top:clamp(56px,7vw,112px)}
+.h-rows__title{max-width:18ch;margin-bottom:clamp(20px,3.4vw,48px);font-size:clamp(2rem,1rem + 2.6vw,3.6rem)}
+.bigrow__who{display:block;margin-bottom:.55rem;font-family:var(--font-body);font-size:clamp(.88rem,.84rem + .2vw,1rem);font-weight:600;letter-spacing:0;line-height:1.3;color:var(--accent)}
+/* le trait au-dessus de chaque ligne se tire de gauche à droite à son arrivée */
+.js .bigrow[data-reveal]{border-top-color:transparent}
+.js .bigrow[data-reveal]::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--line-strong);transform:scaleX(0);transform-origin:0 50%;
+  transition:transform 1.1s var(--ease-out) .05s}
+.js .bigrow[data-reveal].is-in::before{transform:none}
+.bigrow__go{will-change:translate}
+
+/* ---------- axes : chaque axe dans sa couleur, une lumière suit la souris ----------
+   (d'après « Spotlight Card », 21st.dev : seulement la lueur douce, sans bordure lumineuse) */
+.ax-panels{position:relative;--spot:var(--accent)}
+.ax-panels:has(#axpanel-0.is-active){--spot:#E8703A}
+.ax-panels:has(#axpanel-1.is-active){--spot:#C22B3E}
+.ax-panels:has(#axpanel-2.is-active){--spot:#1E9350}
+.ax-panels:has(#axpanel-3.is-active){--spot:#1D3A5F}
+.ax-panels:has(#axpanel-4.is-active){--spot:#F0A831}
+#axpanel-0 .ax-panel__icon{color:#E8703A}
+#axpanel-1 .ax-panel__icon{color:#C22B3E}
+#axpanel-2 .ax-panel__icon{color:#1E9350}
+#axpanel-3 .ax-panel__icon{color:#1D3A5F}
+#axpanel-4 .ax-panel__icon{color:#F0A831}
+#axtab-0[aria-selected="true"]::before{background:#E8703A}
+#axtab-1[aria-selected="true"]::before{background:#C22B3E}
+#axtab-2[aria-selected="true"]::before{background:#1E9350}
+#axtab-3[aria-selected="true"]::before{background:#1D3A5F}
+#axtab-4[aria-selected="true"]::before{background:#F0A831}
+
+/* ---------- sections en feuillets ----------
+   Les cinq axes et les 5H montent par-dessus la section précédente, coins
+   arrondis et ombre légère, comme des feuilles posées l'une sur l'autre :
+   le changement de fond devient un passage, plus une coupure. Le récit garde
+   en bas une marge égale au chevauchement, pour que son rail ne soit pas couvert. */
+#main{--sheet-r:clamp(24px,3.6vw,56px)}
+.story{z-index:0}
+.story,.story.has-3d{padding-bottom:min(calc(var(--sheet-r) + clamp(16px,3vh,32px)),11vh)}  /* ≤ la marge de 12vh après le dernier arrêt */
+/* Héros → « en bref » : l'horizon. D'après « Hero » (beratberkayg, 21st.dev) :
+   la section suivante monte dans le héros comme le bord d'une planète, une
+   ellipse beaucoup plus large que l'écran, bordée d'une lueur bleu clair sur le
+   bleu nuit. L'ellipse (::before) mesure 220 % de large ; sa hauteur est réglée
+   pour que les bords de l'écran tombent exactement de --bow sous le sommet.
+   clip-path coupe les côtés et le bas, mais laisse déborder la lueur vers le haut. */
+#main{--bow:clamp(44px,6vw,96px);--horizon-glow:90px}
+.ph{padding-bottom:calc(clamp(28px,3.5vw,44px) + var(--bow))}
+.ph-proof{position:relative;z-index:1;margin-top:calc(-1 * var(--bow));padding-top:calc(clamp(32px,4vw,52px) + var(--bow) * .6);
+  background:transparent;border-bottom:0;overflow-x:clip;
+  clip-path:inset(calc(-1 * var(--horizon-glow)) 0 0 0)}
+.ph-proof::before{content:"";position:absolute;z-index:-1;top:0;left:-60%;width:220%;height:calc(var(--bow) * 18.4);
+  border-radius:50%;background:var(--bg);
+  box-shadow:0 -1px 0 1px rgba(168,203,247,.5)}
+.h-axes,.h-values{position:relative;z-index:1;margin-top:calc(-1 * var(--sheet-r));border-radius:var(--sheet-r) var(--sheet-r) 0 0;
+  box-shadow:0 -18px 40px -30px rgba(11,34,82,.2)}
+/* Pas de coupure de couleur : chaque feuille commence dans la teinte de la
+   section qu'elle recouvre, puis glisse vers la sienne (un « horizon »). */
+.h-axes{background:linear-gradient(var(--surface),var(--bg-2) min(70vh,640px))}
+.h-values{background:linear-gradient(var(--bg-2),var(--bg) min(70vh,640px))}
+/* La section recouverte recule : elle rétrécit un peu et s'efface pendant
+   que la feuille monte. Le bord ne tranche donc jamais un contenu encore lu.
+   (D'après les « Stacking Cards » de 21st.dev ; défilement CSS seul.) */
+@supports (animation-timeline:view()) and (timeline-scope:--a){
+  @media (prefers-reduced-motion:no-preference){
+    #main{timeline-scope:--sheet-hero,--sheet-axes,--sheet-values}
+    .ph{view-timeline:--sheet-hero block}
+    /* le héros s'éloigne : le texte recule et s'efface, les photos glissent plus lentement */
+    .ph__inner{transform-origin:50% 0;animation:sheet-recede linear both;animation-timeline:--sheet-hero;animation-range:exit 0% exit 100%}
+        .h-axes{view-timeline:--sheet-axes block}
+    .h-values{view-timeline:--sheet-values block}
+    .story__sticky,.h-axes>.stepper__sticky{transform-origin:50% 0;animation:sheet-recede linear both;animation-range:entry 0% entry 100%}
+    .story__sticky{animation-timeline:--sheet-axes}
+    .h-axes>.stepper__sticky{animation-timeline:--sheet-values}
+    @keyframes sheet-recede{
+      0%{scale:1;opacity:1}
+      35%{opacity:1}
+      100%{scale:.93;opacity:.15}
+    }
+  }
+}
+
+/* ---------- transitions de section et défilement (navigateurs compatibles) ---------- */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    /* le récit de nuit s'ouvre en arche, comme le logo, puis prend toute la
+       largeur ; une fois ouvert, plus aucun découpage (remplissage « backwards ») */
+    .story{animation:story-open linear backwards;animation-timeline:view();animation-range:cover 0% cover 78vh}
+    @keyframes story-open{
+      from{clip-path:inset(0 7% 0 7% round 43vw 43vw 0 0 / 17vw 17vw 0 0)}
+      to{clip-path:inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0)}
+    }
+  }
+}

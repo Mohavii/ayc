@@ -1,0 +1,119 @@
+/* Pages des clubs (public/clubs/...) : ce qui leur est propre.
+   Tout le reste (en-tête, boutons, cartes, pied de page) vient de site.css. */
+
+/* Rouge des erreurs de formulaire : la même valeur que site.css, posée une seule fois ici. */
+:root{--club-error:#B3261E}
+
+/* ---------- En-tête de page ---------- */
+.club-hero .display--page{font-size:clamp(2.4rem,1.1rem + 3.6vw,4.4rem)}
+.club-back{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;margin-bottom:clamp(12px,2vw,24px);font-weight:500;text-decoration:none}
+.club-back .icon{transform:rotate(180deg);transition:transform .2s var(--ease-out)}
+.club-back:hover{text-decoration:underline;text-underline-offset:.3em}
+.club-back:hover .icon{transform:rotate(180deg) translateX(3px)}
+.club-logo{display:block;width:88px;height:88px;object-fit:contain;margin-bottom:24px;padding:8px;border-radius:var(--r-card);background:#fff}
+.club-facts{display:flex;flex-wrap:wrap;gap:24px clamp(32px,4vw,56px);margin:2rem 0 0}
+.club-facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px}
+.club-facts dt{font-size:.95rem;color:var(--on-brand-2)}
+.club-facts dd{margin:0;font-family:var(--font-display);font-weight:500;font-size:clamp(1.8rem,1.4rem + 1.2vw,2.5rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.club-hero--form{padding-bottom:calc(clamp(32px,4vw,56px) + var(--bow))}
+
+/* ---------- Carte de Tunisie : la ville du club ----------
+   Le sud du pays passe derrière l'horizon de l'en-tête. */
+.club-map{position:absolute;z-index:-1;right:max(var(--pad),calc((100% - var(--maxw)) / 2));top:calc(var(--header-h) + 8px);bottom:0;width:min(42%,520px);animation:hero-photo-in 1.2s var(--ease-out) both;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 22%),linear-gradient(180deg,transparent,#000 14%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 22%),linear-gradient(180deg,transparent,#000 14%);mask-composite:intersect}
+.club-map svg{display:block;width:100%;height:100%}
+.club-map__land path{fill:rgba(168,203,247,.1);stroke:rgba(168,203,247,.38);stroke-width:1.2;stroke-linejoin:round}
+.club-map__land .is-here{fill:#2F6FC4;stroke:#A8CBF7}
+.club-map__halo{fill:none;stroke:#fff;stroke-width:2;opacity:.7}
+.club-map__dot{fill:#fff}
+.club-map text{font-family:var(--font-display);font-weight:600;font-size:30px;fill:#fff;stroke:#0B2252;stroke-width:7px;stroke-linejoin:round;paint-order:stroke}
+@media (min-width:861px){.club-hero:has(.club-map) .page-hero__copy{max-width:min(46rem,60%)}}
+@media (max-width:860px){
+  .club-map{position:relative;right:auto;top:auto;order:-1;width:auto;height:min(44svh,360px);margin:var(--header-h) calc(-1 * var(--pad)) 0;padding-top:12px;
+    -webkit-mask:linear-gradient(180deg,transparent,#000 16%,#000 72%,transparent);mask:linear-gradient(180deg,transparent,#000 16%,#000 72%,transparent);-webkit-mask-composite:source-over;mask-composite:add}
+  .club-hero:has(.club-map){padding-top:0}
+}
+@media (prefers-reduced-motion:reduce){.club-map{animation:none}}
+
+/* ---------- Sections ---------- */
+.club-section{padding-block:clamp(32px,5vw,72px)}
+/* même respiration avant le dernier bloc qu'entre deux sections du club */
+.club-section + .sp-cta{padding-top:clamp(32px,5vw,72px)}
+.page-hero + .club-section{padding-top:clamp(32px,4vw,56px)}
+.club-section .wrap > h2{font-size:clamp(1.9rem,1.3rem + 2vw,3rem);line-height:1.08;text-wrap:balance}
+.club-about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px clamp(32px,6vw,96px)}
+.club-about__text{max-width:40rem;font-size:clamp(1.1rem,1rem + .5vw,1.35rem);line-height:1.6;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
+.club-history{list-style:none;margin:0;padding:0}
+.club-about__text + .club-history{margin-top:40px}
+.club-history li{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:8px 24px;padding-block:24px;border-top:1px solid var(--line)}
+.club-history__when{font-weight:600;color:var(--accent)}
+.club-history p{margin-top:8px;color:var(--ink-2)}
+@media (max-width:760px){.club-about{grid-template-columns:1fr}.club-history li{grid-template-columns:1fr}}
+
+/* ---------- Événements ---------- */
+.club-section .events{margin-top:clamp(24px,3vw,40px)}
+.event__ph{display:grid;place-items:center;height:100%;color:var(--accent)}
+.event__ph .icon{width:56px;height:56px}
+.event__body{align-content:start}
+.event__body .event__meta{display:flex;flex-wrap:wrap;gap:4px 24px;color:var(--ink);font-weight:500}
+/* un seul événement : une carte large plutôt qu'une colonne isolée */
+.club-section .events--solo{grid-template-columns:1fr}
+@media (min-width:761px){
+  .events--solo .event{flex-direction:row}
+  /* l'affiche entière, sans recadrage, mais pas plus haute que l'écran */
+  .events--solo .event__media{flex:0 0 auto;width:min(40%,440px)}
+  .events--solo .event__media:has(img){aspect-ratio:auto}
+  .events--solo .event__media img{display:block;width:100%;height:auto;max-height:min(72svh,600px);object-fit:contain}
+  .events--solo .event__body{flex:1;align-content:start;gap:12px;padding:clamp(28px,4vw,56px)}
+  .events--solo h3{font-size:clamp(1.75rem,1.3rem + 1.4vw,2.5rem);line-height:1.1}
+  .events--solo .event__body p{max-width:36rem;font-size:1.15rem;line-height:1.55}
+  .events--solo .event__body .event__meta{flex-direction:column;gap:4px;margin-top:12px;padding-top:20px;border-top:1px solid var(--line);font-size:1.05rem}
+}
+
+/* ---------- État vide, confirmation ---------- */
+.club-empty,.club-card{border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);padding:clamp(24px,4vw,48px)}
+.club-empty,.club-done{display:flex;gap:clamp(20px,3vw,40px);align-items:flex-start}
+.club-section .wrap > h2 + .club-empty{margin-top:clamp(24px,3vw,40px)}
+/* une icône au trait, sans pastille, alignée sur la première ligne du titre */
+.club-empty__icon{display:block;flex:none;padding-top:4px;color:var(--ink-2)}
+.club-empty__icon .icon{display:block;width:24px;height:24px}
+.club-empty h2,.club-empty h3,.club-done h2{font-size:clamp(1.4rem,1.2rem + .8vw,1.8rem);line-height:1.2}
+.club-empty p,.club-done p{margin-top:8px;max-width:36rem;color:var(--ink-2)}
+.club-empty .link,.club-done .link{margin-top:20px}
+.club-empty .actions{align-items:center;gap:16px 24px;margin-top:24px}
+.club-empty .actions .club-back,.club-done .club-back{margin:0}
+.club-done .club-back{margin-top:16px}
+.club-done[hidden],.form-grid[hidden]{display:none}
+.club-done:focus{outline:0}
+@media (max-width:520px){.club-empty,.club-done{flex-direction:column}}
+
+/* ---------- Partenaires ---------- */
+.club-partners{list-style:none;margin:clamp(24px,3vw,40px) 0 0;padding:0;border-top:1px solid var(--line-strong)}
+.club-partner{display:flex;align-items:center;gap:clamp(20px,3vw,40px);padding-block:24px;border-bottom:1px solid var(--line-strong)}
+.club-partner__logo{display:grid;place-items:center;flex:none;width:96px;height:96px;padding:12px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);color:var(--accent)}
+.club-partner__logo img{width:100%;height:100%;object-fit:contain}
+.club-partner__logo .icon{width:32px;height:32px}
+.club-partner p{margin-top:4px;color:var(--ink-2)}
+
+/* ---------- Formulaires ---------- */
+.club-form{padding-bottom:var(--section-y)}
+.club-form .club-card,.club-form .club-empty{max-width:820px;margin-inline:auto}
+.club-card .form-grid{margin-top:0;gap:24px}
+.form-hint{font-weight:400;font-size:.92rem;color:var(--ink-2)}
+.form-group{min-width:0;margin:0;padding:0;border:0}
+.form-group legend{padding:0;font-weight:600;font-size:1.05rem}
+.form-group .form-hint{margin-top:4px}
+.form-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.form-choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;border-radius:var(--r-input);border:1.5px solid var(--line-strong);background:var(--bg);cursor:pointer;transition:border-color .2s,background-color .2s}
+.form-choice:hover{border-color:var(--ink-2)}
+.form-choice input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.form-choice span{min-width:0;overflow-wrap:anywhere}
+.form-choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.form-choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.form-choice input:focus-visible{outline:0}
+.form-group.is-invalid .form-choice,.form-choice:has([aria-invalid="true"]){border-color:var(--club-error)}
+.form-state{grid-column:1 / -1;color:var(--club-error);font-weight:500}
+.form-state:empty{display:none}
+.club-card .btn:disabled{opacity:.6;cursor:progress}
+@media (max-width:640px){.club-card .form-grid{grid-template-columns:1fr}}

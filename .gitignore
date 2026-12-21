@@ -1,0 +1,18 @@
+.vercel
+.env*
+
+# Dependencies: reinstall with `npm ci`
+node_modules/
+
+# Local copies and backups, not part of the site
+*.zip
+hero-backup-avant-refonte/
+share/
+undefined/
+
+# Students' form answers: personal data, never in the repo
+data/submissions/
+
+# Local tool settings
+.claude/
+.impeccable/

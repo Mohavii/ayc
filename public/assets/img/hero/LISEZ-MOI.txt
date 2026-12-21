@@ -1,0 +1,13 @@
+PHOTOS DE LA PAGE D'ACCUEIL
+===========================
+hero-1.jpg  : la grande arche du hero (en haut de la page, à droite sur ordinateur).
+hero-2.jpg  : première arche de la section « Qui sommes-nous » .
+hero-3.jpg  : seconde arche de la même section.
+
+Pour changer une photo : remplacez le fichier en gardant le MEME NOM. Pas besoin de la recadrer :
+envoyez la photo entière (n'importe quel format), le site la découpe automatiquement en arche.
+
+Si un visage est mal cadré dans le hero : dans public/css/site.css, règle  .xh__arch-in img
+(object-position:50% 34%  ->  X% horizontal, Y% vertical du point à garder visible).
+Dans « Qui sommes-nous » : dans public/index.html, chaque photo a un réglage  style="--pos:X% Y%".
+Poids conseillé : moins de 400 Ko par photo, largeur d'au moins 900 px.

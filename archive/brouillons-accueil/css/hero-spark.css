@@ -1,0 +1,216 @@
+/* ==========================================================================
+   Héros « Spark » : aperçu (preview-spark.html)
+   Structure reprise de la section « Hero and awards » de sparkmailapp.com
+   (21st.dev Sites) : grand titre centré en trois temps, deux boutons, puis
+   une rangée de distinctions encadrées de lauriers sous une vague de couleur.
+   Ajouts AYC : éventail de photos posé sur la courbe
+   (à la place de la capture produit), halo qui suit le curseur, lauriers qui
+   se dessinent, chiffres à rouleaux. Couleurs, polices et textes : ceux d'AYC.
+   ========================================================================== */
+
+/* En-tête lisible au-dessus du bleu, tant que la page n'a pas défilé */
+.pv-dark-top .site-header:not(.is-scrolled){color:#fff}
+.pv-dark-top .site-header:not(.is-scrolled) .brand__img--light{display:none}
+.pv-dark-top .site-header:not(.is-scrolled) .brand__img--dark{display:block}
+.pv-dark-top .site-header:not(.is-scrolled) .portal-link,
+.pv-dark-top .site-header:not(.is-scrolled) .icon-btn{border-color:var(--on-brand-line);color:#fff}
+.pv-dark-top .site-header:not(.is-scrolled) .portal-link:hover,
+.pv-dark-top .site-header:not(.is-scrolled) .icon-btn:hover{background:#fff;color:var(--navy);border-color:#fff}
+.pv-dark-top .site-header:not(.is-scrolled) .menu-toggle{background:#fff;color:var(--navy)}
+
+.sp{--fan-h:clamp(230px,26vw,390px);--fan-gap:clamp(72px,8vw,124px);--aw-h:84px;--pb:clamp(36px,4vw,56px);
+  position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--header-h) + clamp(40px,6vw,88px)) 0 var(--pb)}
+
+/* La vague : fond de marque, bas arrondi en ellipse ; elle s'arrête au milieu de l'éventail */
+.sp__wave{position:absolute;inset:0 0 calc(var(--pb) + var(--aw-h) + var(--fan-gap) + var(--fan-h) * .84);z-index:-1;overflow:hidden;contain:paint;
+  background:linear-gradient(165deg,#0B2252 0%,#143272 48%,#245DAB 100%);
+  border-radius:0 0 50% 50% / 0 0 clamp(90px,13vw,210px) clamp(90px,13vw,210px)}
+/* Halos : dégradés radiaux déjà doux, sans filter:blur (trop coûteux à
+   repeindre) ; ils ne bougent que par transform, sur leur propre calque. */
+.sp__wave::before,.sp__wave::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.sp__wave::before{width:70vw;height:70vw;left:-18vw;top:-34vw;background:radial-gradient(circle,rgba(127,178,242,.34),rgba(127,178,242,.12) 38%,transparent 68%)}
+.sp__wave::after{width:56vw;height:56vw;right:-16vw;bottom:-26vw;background:radial-gradient(circle,rgba(168,203,247,.28),rgba(168,203,247,.1) 38%,transparent 68%)}
+/* fine trame d'arches, rappel du logo */
+.sp__wave i{position:absolute;inset:0;opacity:.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='220' viewBox='0 0 140 220'%3E%3Cpath d='M10 220V80a60 60 0 0 1 120 0V220' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E") center top/140px 220px;
+  -webkit-mask:linear-gradient(#000,transparent 85%);mask:linear-gradient(#000,transparent 85%)}
+/* halo qui suit le curseur (souris seulement) */
+.sp__wave b{position:absolute;left:0;top:0;width:840px;height:840px;opacity:0;transition:opacity .6s;pointer-events:none;will-change:transform;
+  transform:translate3d(calc(var(--mx,50vw) - 420px),calc(var(--my,30vh) - 420px),0);
+  background:radial-gradient(circle,rgba(168,203,247,.22),transparent 50%)}
+.sp.is-lit .sp__wave b{opacity:1}
+
+
+.sp__text{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto clamp(28px,3vw,40px)}
+
+/* Titre : chaque mot monte de derrière un masque (d'après « Text Reveal (Mask) », 21st.dev) */
+.sp__title{margin:0 0 clamp(18px,2vw,24px);font-family:var(--font-display);font-weight:800;color:#fff;
+  font-size:clamp(2.6rem,7.4vw,6.25rem);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.sp-w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .12em;margin:0 -.04em -.12em}
+.sp-w > span{display:inline-block;transform-origin:0 100%}
+/* Mot tournant : les cinq axes (d'après « Text Cycle » et « Word Rotate », 21st.dev).
+   Il a sa propre ligne ; sa boîte s'élargit ou se resserre vers le mot suivant,
+   les lettres sortent vers le haut et entrent par le bas, en flou, une à une. */
+.sp-w--rot{display:block;width:max-content;margin-inline:auto}
+.sp-rot{position:relative;display:inline-block;vertical-align:top;color:#A8CBF7}
+.sp-rot.is-ready{height:1.02em}
+.sp-rot.is-ready .sp-rot__word{position:absolute;left:50%;top:0;translate:-50% 0;white-space:nowrap}
+/* rotation : chaque lettre roule comme sur un tambour ; l'ancien mot part
+   vers le haut en s'écrasant, le nouveau arrive par le bas. Uniquement des
+   transformations 2D : une version en rotateX 3D (47 calques permanents)
+   figeait la page jusqu'à 0,9 s à chaque changement de mot. */
+.sp-rot__word{display:inline-block}
+.sp-l{display:inline-block;white-space:pre;transform-origin:50% 50%;
+  transition:transform .36s cubic-bezier(.65,0,.25,1),opacity .2s ease;transition-delay:calc(var(--n) * 14ms)}
+.sp-rot__word:not(.is-on) .sp-l{opacity:0;transform:translateY(.62em) scaleY(.3)}
+.sp-rot__word.is-out .sp-l{opacity:0;transform:translateY(-.62em) scaleY(.3)}
+/* mot au repos (ni affiché ni en sortie) : caché, remis en place sans transition */
+.sp-rot__word:not(.is-on):not(.is-out){visibility:hidden}
+.sp-rot__word:not(.is-on):not(.is-out) .sp-l{transition:none}
+.sp__lede{max-width:40rem;margin:0;color:rgba(255,255,255,.88);font-size:clamp(1.08rem,1.7vw,1.4rem);line-height:1.5;text-wrap:pretty}
+
+/* Boutons : un point qui inonde le bouton, le libellé sort à droite et revient
+   avec sa flèche (d'après « Interactive Hover Button », Magic UI / 21st.dev) */
+.sp__actions{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(16px,2vw,32px)}
+.sp-btn{--fill:#245DAB;--fill-ink:#fff;--dot-x:1.35rem;
+  position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-width:13.5rem;min-height:56px;padding:0 24px 0 40px;border-radius:999px;
+  font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;
+  transition:box-shadow .3s,border-color .3s,transform .2s var(--ease-out)}
+.sp-btn:active{transform:scale(.97)}
+.sp-btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.sp-btn__dot{position:absolute;z-index:-1;left:var(--dot-x);top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--fill);
+  transition:transform .6s cubic-bezier(.65,0,.35,1)}
+.sp-btn__txt{display:inline-block;transition:transform .5s cubic-bezier(.65,0,.35,1),opacity .3s}
+.sp-btn__alt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.55rem;color:var(--fill-ink);opacity:0;transform:translateX(2.6rem);
+  transition:transform .5s cubic-bezier(.65,0,.35,1),opacity .3s}
+.sp-btn:hover .sp-btn__dot,.sp-btn:focus-visible .sp-btn__dot{transform:scale(95)}
+.sp-btn:hover .sp-btn__txt,.sp-btn:focus-visible .sp-btn__txt{transform:translateX(2.6rem);opacity:0}
+.sp-btn:hover .sp-btn__alt,.sp-btn:focus-visible .sp-btn__alt{transform:none;opacity:1;transition-delay:.06s}
+.sp-btn--solid{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(7,14,36,.12),0 8px 22px -8px rgba(7,14,36,.45)}
+.sp-btn--solid:hover{box-shadow:0 2px 4px rgba(7,14,36,.14),0 16px 32px -10px rgba(7,14,36,.6)}
+.sp-btn--line{--fill:#fff;--fill-ink:var(--navy);color:#fff;border:2px solid rgba(255,255,255,.7)}
+.sp-btn--line .sp-btn__dot{background:#A8CBF7}
+.sp-btn--line:hover .sp-btn__dot,.sp-btn--line:focus-visible .sp-btn__dot{background:#fff}
+.sp-btn--line:hover{border-color:#fff}
+/* sur fond clair (reste de la page) : bouton d'encre, le point inonde en bleu de marque */
+.sp-btn--ink{--fill:var(--accent);--fill-ink:var(--accent-ink);background:var(--ink);color:var(--bg)}
+.sp-btn--ink .sp-btn__dot{background:var(--accent)}
+.sp-btn--ink:focus-visible{outline-color:var(--accent)}
+
+.sp-btn .arw{width:18px;height:18px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-btn .arw__stem{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s var(--ease-io) .25s}
+.sp-btn .arw__head{transform:translateX(-4px);transition:transform .45s var(--ease-io) .25s}
+.sp-btn:hover .arw__stem,.sp-btn:focus-visible .arw__stem{stroke-dashoffset:0}
+.sp-btn:hover .arw__head,.sp-btn:focus-visible .arw__head{transform:translateX(1px)}
+
+/* Éventail de photos : il chevauche la courbe et s'ouvre en défilant (--sp-p, 0 → 1) */
+.sp__fan{position:relative;display:flex;justify-content:center;align-items:flex-end;height:var(--fan-h);margin:0 auto var(--fan-gap);padding:0;list-style:none}
+.sp-card{--k:0;--a:0;--rot:calc(var(--k) * (6deg + var(--sp-p,0) * 3deg));--lift:calc(var(--a) * var(--fan-h) * (.07 + var(--sp-p,0) * .05));
+  position:relative;flex:none;height:calc(var(--fan-h) * (1 - var(--a) * .1));aspect-ratio:4/5;margin:0 calc(var(--fan-h) * -.09);
+  border-radius:999px 999px 24px 24px;overflow:hidden;background:#143272;
+  box-shadow:0 2px 6px rgba(7,14,36,.18),0 30px 60px -28px rgba(7,14,36,.65);outline:4px solid var(--bg);
+  transform-origin:50% 120%;transform:translateY(var(--lift)) rotate(var(--rot));z-index:calc(10 - var(--a));
+  transition:transform .7s var(--ease-out),box-shadow .5s}
+.sp-card img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform .9s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .sp-card:hover{z-index:20;transform:translateY(calc(var(--lift) - 8px)) rotate(calc(var(--rot) * .4));box-shadow:0 4px 10px rgba(7,14,36,.2),0 40px 70px -26px rgba(7,14,36,.75)}
+  .sp-card:hover img{transform:scale(1)}
+}
+
+/* Repères entre lauriers (remplacent la bande de chiffres) */
+.sp__awards{display:flex;justify-content:center;gap:clamp(20px,3vw,56px);margin:0;padding:0;list-style:none}
+.sp-award{--i:0;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:76px;padding:0 36px;text-align:center}
+.sp-award > svg{position:absolute;top:0;width:22px;height:76px;color:var(--accent);overflow:visible;transition:transform .4s var(--ease-out)}
+.sp-award > svg:first-child{left:0;transform-origin:50% 100%}
+.sp-award > svg:last-of-type{right:0;transform-origin:50% 100%;transform:scaleX(-1)}
+.sp-award__t{margin:0;font-family:var(--font-display);font-weight:800;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;transition:transform .4s var(--ease-out)}
+.sp-award__d{margin:.25rem 0 0;font-size:.9rem;line-height:1.3;color:var(--ink-3);white-space:nowrap}
+/* survol : les lauriers s'ouvrent, le chiffre se soulève */
+@media (hover:hover) and (pointer:fine){
+  .sp-award:hover > svg:first-child{transform:rotate(-10deg)}
+  .sp-award:hover > svg:last-of-type{transform:scaleX(-1) rotate(-10deg)}
+  .sp-award:hover .sp-award__t{transform:translateY(-3px)}
+}
+
+/* Entrée des repères : chaque bloc monte, les lauriers se tracent puis éclosent,
+   le chiffre compte (d'après « Count Up », 21st.dev ; voir hero-previews.js) */
+.js .sp-award{opacity:0;transform:translateY(12px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out);transition-delay:calc(var(--i) * 45ms)}
+.js .sp__awards.is-in .sp-award{opacity:1;transform:none}
+.js .sp-award .lf-stem{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s var(--ease-out) calc(var(--i) * 45ms)}
+.js .sp-award .lf{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .3s var(--ease-out) calc(.1s + var(--i) * 45ms + var(--l) * 22ms)}
+.js .sp__awards.is-in .lf-stem{stroke-dashoffset:0}
+.js .sp__awards.is-in .lf{transform:scale(1)}
+
+/* Entrée du héros : une seule fois, sans verrou ni rideau */
+@media (prefers-reduced-motion:no-preference){
+  .sp-w > span{animation:sp-rise .5s cubic-bezier(.16,1,.3,1) both}
+  .sp-w:nth-child(1) > span{animation-delay:0s}
+  .sp-w:nth-child(2) > span{animation-delay:.05s}
+  .sp-w:nth-child(3) > span{animation-delay:.1s}
+  .sp__lede{animation:sp-in .4s var(--ease-out) .16s both}
+  .sp__actions > :nth-child(1){animation:sp-in .38s var(--ease-out) .2s both}
+  .sp__actions > :nth-child(2){animation:sp-in .38s var(--ease-out) .24s both}
+  /* éventail : les cartes partent d'une pile au centre et se distribuent
+     (d'après « Card Fan Carousel », 21st.dev) */
+  .sp-card{animation:sp-deal .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.2s + var(--a) * .06s)}
+}
+@keyframes sp-rise{from{transform:translateY(105%) rotate(5deg)}to{transform:none}}
+@keyframes sp-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sp-deal{
+  0%{opacity:0;transform:translateX(calc(var(--k) * -78%)) translateY(38%) rotate(0deg) scale(.92)}
+  45%{opacity:1}
+  100%{opacity:1;transform:translateY(var(--lift)) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){
+  .sp-card,.sp-card img,.sp-btn__dot,.sp-btn__txt,.sp-btn__alt,.sp-l{transition:none}
+  .js .sp-award,.js .sp-award .lf-stem,.js .sp-award .lf{transition:none}
+}
+
+/* Sous 1080 px : les quatre repères en grille 2 × 2 (tous visibles) */
+@media (max-width:1079px){
+  .sp{--aw-h:192px}
+  .sp__awards{display:grid;grid-template-columns:repeat(2,max-content);justify-content:center;gap:32px clamp(24px,6vw,64px)}
+}
+@media (max-width:767px){
+  .sp{--fan-h:clamp(180px,52vw,260px)}
+  .sp-card--far{display:none}
+  .sp-card{margin:0 calc(var(--fan-h) * -.12)}
+}
+@media (max-width:575px){
+  .sp{--aw-h:212px}
+  .sp__awards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 8px;width:100%}
+  .sp-award{padding:0 24px}
+  .sp-award > svg{width:16px;height:64px;top:4px}
+  .sp-award__t{font-size:1.4rem}
+  .sp-award__d{font-size:.8rem;white-space:normal}
+  .sp__actions{flex-direction:column;align-items:stretch;max-width:340px;margin-inline:auto}
+  .sp-btn{min-width:0;width:100%}
+}
+/* ==========================================================================
+   Reste de la page (aperçu seulement)
+   ========================================================================== */
+
+/* Apparitions plus vives : moins de course, moins d'attente entre les mots.
+   (hero-previews.js les déclenche aussi plus tôt, dès que le bloc entre.) */
+.js [data-words].is-in .w__in{transition-duration:.46s;transition-delay:calc(var(--i) * 22ms)}
+.js [data-reveal]{transform:translateY(16px)}
+.js [data-reveal].is-in{transition-duration:.42s;transition-delay:calc(var(--d,0) * .5ms)}
+.js [data-stagger]>*{transform:translateY(16px)}
+.js [data-stagger].is-in>*{transition-duration:.4s;transition-delay:calc(var(--i,0) * 35ms)}
+
+/* Appel final : une arche (comme les photos et le logo), dans le bleu de la
+   vague du héros ; la page s'ouvre et se ferme sur la même courbe. */
+.sp-cta .sp-cta__arch{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:clamp(80px,10vw,150px) clamp(24px,6vw,88px) clamp(44px,5vw,76px);
+  border-radius:50% 50% var(--r-card) var(--r-card) / clamp(80px,12vw,200px) clamp(80px,12vw,200px) var(--r-card) var(--r-card);
+  background:linear-gradient(195deg,#0B2252 0%,#143272 52%,#245DAB 100%);color:#fff;box-shadow:var(--shadow-lg)}
+.sp-cta .sp-cta__arch::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='220' viewBox='0 0 140 220'%3E%3Cpath d='M10 220V80a60 60 0 0 1 120 0V220' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E") center bottom/140px 220px;
+  -webkit-mask:linear-gradient(to top,#000,transparent 80%);mask:linear-gradient(to top,#000,transparent 80%)}
+.sp-cta h2{max-width:14ch;margin:0 auto;font-family:var(--font-display);font-weight:800;color:#fff;
+  font-size:clamp(2.4rem,1.4rem + 4vw,5rem);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.sp-cta h2 em{font-style:normal;font-weight:800;color:#A8CBF7}
+.sp-cta p{max-width:36rem;margin:clamp(16px,2vw,24px) auto clamp(28px,3vw,40px);color:rgba(255,255,255,.86);font-size:clamp(1.02rem,1.3vw,1.18rem);line-height:1.55;text-wrap:pretty}
+.sp-cta .sp-cta__actions{margin-bottom:0}
+@media (max-width:575px){
+  .sp-cta .sp-cta__arch{padding-inline:20px}
+}

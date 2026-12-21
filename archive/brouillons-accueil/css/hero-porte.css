@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Héros « La porte » : aperçu (preview-porte.html)
+   Idée : la mission dite par ceux qui la portent. Le titre nomme les jeunes
+   par ce qu'ils font (« Des jeunes qui prennent en main… », d'après le héros
+   de Girls Who Code), le sous-titre reprend la vision (d'après Malala Fund),
+   et l'image est une porte d'école en arche, l'arche du logo AYC, qui montre
+   un club à l'œuvre. Le mot qui roule et la photo changent ensemble, au fil
+   des cinq axes. Sous les boutons, le parcours : une étincelle en 2013 au
+   lycée Sadiki, un réseau aujourd'hui.
+   Chargé après hero-spark.css (boutons, mot tournant, rythme des apparitions).
+   ========================================================================== */
+
+.po{position:relative;isolation:isolate;overflow:hidden;
+  padding:calc(var(--header-h) + clamp(32px,5vw,72px)) 0 clamp(48px,6vw,88px)}
+/* trame d'arches très discrète, le motif du logo */
+.po::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='220' viewBox='0 0 140 220'%3E%3Cpath d='M10 220V80a60 60 0 0 1 120 0V220' fill='none' stroke='%23245DAB' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E") right top/140px 220px;
+  -webkit-mask:linear-gradient(to left,#000,transparent 60%);mask:linear-gradient(to left,#000,transparent 60%)}
+
+.po__grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,88px);align-items:center;
+  min-height:calc(min(100svh,940px) - var(--header-h) - clamp(80px,11vw,160px))}
+
+/* ---------- texte ---------- */
+.po__title{margin:0;font-family:var(--font-display);font-weight:800;color:var(--ink);
+  font-size:clamp(2.4rem,1.2rem + 4.2vw,5rem);line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
+/* le mot tournant a sa ligne, aligné à gauche, dans l'accent */
+.po .sp-w--rot{display:block;width:auto;margin-inline:0}
+/* chaque axe dans sa couleur (public/home.css:184-189, teintes des logos des axes).
+   Sur le fond clair, l'orange et l'or sont un peu assombris pour rester
+   lisibles en grand (3:1) ; les trois autres sont les couleurs exactes. */
+.po{--ax-1:#E8703A;--ax-2:#C22B3E;--ax-3:#1E9350;--ax-4:#1D3A5F;--ax-5:#F0A831;
+  --ax-1-text:#DC6A37;--ax-5-text:#B68025}
+.po .sp-rot{color:var(--accent)}
+.po .sp-rot__word:nth-child(1){color:var(--ax-1-text)}
+.po .sp-rot__word:nth-child(2){color:var(--ax-2)}
+.po .sp-rot__word:nth-child(3){color:var(--ax-3)}
+.po .sp-rot__word:nth-child(4){color:var(--ax-4)}
+.po .sp-rot__word:nth-child(5){color:var(--ax-5-text)}
+/* la porte suit : chambranle, pastille du numéro, point actif */
+.po__door{--ax:var(--ax-1);--ax-on:var(--ink)}
+.po__door[data-ax="1"]{--ax:var(--ax-2);--ax-on:#fff}
+.po__door[data-ax="2"]{--ax:#1B8347;--ax-on:#fff}
+.po__door[data-ax="3"]{--ax:var(--ax-4);--ax-on:#fff}
+.po__door[data-ax="4"]{--ax:var(--ax-5);--ax-on:var(--ink)}
+.po .sp-rot.is-ready{display:block;height:1.04em}
+.po .sp-rot.is-ready .sp-rot__word{left:0;translate:none}
+.po__lede{max-width:34rem;margin:clamp(20px,2.4vw,28px) 0 0;color:var(--ink-2);font-size:clamp(1.05rem,1.4vw,1.25rem);line-height:1.55;text-wrap:pretty}
+
+.po__actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:clamp(28px,3vw,40px)}
+/* bouton contour sur fond clair : le point inonde en encre */
+.sp-btn--ghost{--fill:var(--ink);--fill-ink:var(--bg);color:var(--ink);border:2px solid var(--line-strong)}
+.sp-btn--ghost .sp-btn__dot{background:var(--accent)}
+.sp-btn--ghost:hover .sp-btn__dot,.sp-btn--ghost:focus-visible .sp-btn__dot{background:var(--ink)}
+.sp-btn--ghost:hover{border-color:var(--ink)}
+.po .sp-btn:focus-visible{outline-color:var(--accent)}
+
+/* ---------- parcours : de l'étincelle au réseau ---------- */
+.po__path{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:34rem;margin:clamp(36px,4vw,56px) 0 0;padding:28px 0 0;list-style:none}
+/* le trait qui relie 2013 à aujourd'hui */
+.po__path::before{content:"";position:absolute;left:6px;right:calc(50% - 6px);top:6px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent) 50%,transparent 50%) 0 0/10px 2px repeat-x;transform-origin:0 50%}
+.po__path li{position:relative;display:flex;flex-direction:column;gap:4px}
+.po__path li::before{content:"";position:absolute;left:0;top:-28px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+/* aujourd'hui : un point devenu réseau */
+.po__path li:last-child::after{content:"";position:absolute;left:18px;top:-24px;width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:10px -4px 0 var(--accent),12px 6px 0 var(--accent),22px 0 0 var(--accent)}
+.po__path b{font-family:var(--font-display);font-weight:800;font-size:1.5rem;line-height:1.1;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.po__path span{font-size:.92rem;line-height:1.4;color:var(--ink-3)}
+
+/* ---------- la porte ---------- */
+.po__door{position:relative;justify-self:end;width:min(100%,460px);margin:0}
+/* chambranle : une seconde arche décalée, comme l'épaisseur d'un mur */
+.po__door::before{content:"";position:absolute;inset:-14px -14px 28px 14px;z-index:-1;border-radius:50% 50% 28px 28px / 40% 40% 28px 28px;border:2px solid var(--ax);opacity:.5;transition:border-color .4s var(--ease-out)}
+.po__shots{position:relative;aspect-ratio:4/5.2;margin:0;padding:0;list-style:none;border-radius:50% 50% 24px 24px / 38.5% 38.5% 24px 24px;overflow:hidden;background:var(--accent-soft);box-shadow:var(--shadow-lg)}
+.po__shot{position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease-out)}
+.po__shot img{display:block;width:100%;height:100%;object-fit:cover}
+.po__shot.is-on{opacity:1}
+/* légende : l'axe en cours, posée sur le seuil */
+.po__axis{position:absolute;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;border-radius:999px;
+  background:var(--surface);color:var(--ink);box-shadow:0 8px 24px -12px rgba(7,14,36,.5);white-space:nowrap;font-size:.95rem}
+.po__axis b{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:999px;background:var(--ax);color:var(--ax-on);transition:background-color .3s,color .3s;
+  font-family:var(--font-display);font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.po__axis span{font-family:var(--font-display);font-weight:600}
+.po__ticks{display:flex;gap:6px;margin-left:4px}
+.po__ticks i{width:6px;height:6px;border-radius:50%;background:var(--line-strong);transition:background-color .3s,transform .3s var(--ease-out)}
+.po__ticks i.is-on{background:var(--ax);transform:scale(1.35)}
+
+/* ---------- entrée ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .po__lede{animation:sp-in .4s var(--ease-out) .16s both}
+  .po__actions > :nth-child(1){animation:sp-in .38s var(--ease-out) .2s both}
+  .po__actions > :nth-child(2){animation:sp-in .38s var(--ease-out) .24s both}
+  .po__path{animation:sp-in .4s var(--ease-out) .3s both}
+  .po__path::before{animation:po-draw .7s var(--ease-io) .45s both}
+  /* la porte s'ouvre : elle monte, la photo se desserre */
+  .po__door{animation:po-door .7s var(--ease-out) .1s both}
+  .po__door::before{animation:sp-in .5s var(--ease-out) .35s both}
+}
+@keyframes po-draw{from{transform:scaleX(0)}to{transform:none}}
+@keyframes po-door{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .po__shot,.po__ticks i{transition:none}
+}
+
+/* ---------- tablette et téléphone ---------- */
+@media (max-width:991px){
+  .po__grid{grid-template-columns:1fr;min-height:0}
+  .po__door{justify-self:center;width:min(100%,420px)}
+}
+@media (max-width:575px){
+  .po__actions{flex-direction:column;align-items:stretch}
+  .po .sp-btn{min-width:0;width:100%}
+  .po__path{gap:16px}
+  .po__door{width:min(100% - 28px,340px)}
+  .po__axis{bottom:14px;font-size:.85rem}
+}
+/* ---------- navigation visible (aperçu « La porte ») ----------
+   Les liens tiennent dans la barre dès 1100 px ; en dessous, le bouton Menu
+   reste, faute de place. Survol : un trait qui se tire de gauche à droite. */
+.pnav{display:none}
+@media (min-width:1100px){
+  .pnav{display:flex;align-items:center;gap:4px;margin-inline:auto}
+  .pnav a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
+    font-family:var(--font-display);font-weight:600;font-size:.95rem;color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:color .2s}
+  .pnav a::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:2px;border-radius:2px;background:var(--accent);
+    transform:scaleX(0);transform-origin:0 50%;transition:transform .3s var(--ease-out)}
+  .pnav a:hover{color:var(--ink)}
+  .pnav a:hover::after,.pnav a:focus-visible::after{transform:none}
+  .pnav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .site-header .menu-toggle{display:none}
+}
+@media (min-width:1100px) and (max-width:1279px){
+  .pnav a{padding:0 8px;font-size:.9rem}
+  .pnav a::after{left:8px;right:8px}
+}

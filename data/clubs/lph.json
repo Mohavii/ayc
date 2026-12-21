@@ -1,0 +1,56 @@
+{
+  "slug": "lph",
+  "status": "live",
+  "name": "Lycée Elhay",
+  "city": "Sfax",
+  "founded": 2020,
+  "memberCount": 67,
+  "about": "Ksks bchbch gjgj ih eh ah",
+  "heroImage": null,
+  "logo": null,
+  "officers": [
+    "746843897350848514"
+  ],
+  "events": [],
+  "bel": [],
+  "partners": [],
+  "forms": {
+    "join": {
+      "enabled": true,
+      "title": "Rejoindre le club",
+      "fields": [
+        {
+          "id": "fld_wkner0",
+          "type": "checkbox_group",
+          "label": "Yo",
+          "required": true,
+          "options": [
+            "Meumeu",
+            "mimi",
+            "oui",
+            "non"
+          ],
+          "multiSelect": true
+        }
+      ]
+    },
+    "team_communication": {
+      "enabled": false,
+      "title": "Équipe Communication",
+      "fields": []
+    },
+    "team_logistique": {
+      "enabled": false,
+      "title": "Équipe Logistique",
+      "fields": []
+    },
+    "team_sponsoring": {
+      "enabled": false,
+      "title": "Équipe Sponsoring",
+      "fields": []
+    }
+  },
+  "vpcRoleId": "1541248151175041175",
+  "formWebhooks": {},
+  "controlRoomChannelId": "1541248153641029692"
+}
