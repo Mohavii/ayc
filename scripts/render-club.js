@@ -206,7 +206,7 @@ ${partners.length ? `
 <section class="sp-cta" aria-labelledby="cta-title">
   <div class="wrap">
     <div class="sp-cta__head">
-      <h2 id="cta-title" data-reveal>${joinOpen ? "Envie de nous rejoindre ?" : "Envie de t’engager ?"}</h2>
+      <h2 id="cta-title" data-reveal>${joinOpen ? "Les adhésions sont ouvertes" : "Rejoindre le club"}</h2>
       <p data-reveal>${joinOpen
         ? "Le formulaire d’adhésion du club est ouvert. Tu es dans un autre établissement ? Cherche ton club dans la liste."
         : "Le formulaire d’adhésion du club n’est pas ouvert en ligne pour le moment, mais tu peux écrire à l’association."}</p>

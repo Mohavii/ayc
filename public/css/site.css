@@ -156,7 +156,7 @@ em{font-style:normal;color:var(--accent)}  /* l'accent porte l'emphase, pas l'it
 .sh{max-width:46rem}
 .sh .lede{margin-top:1.4rem}
 .sh .link{margin-top:2rem}
-.label{font-size:.92rem;font-weight:600;color:var(--accent)}
+.label{font-size:.92rem;font-weight:500;color:var(--ink-3)}
 .eyebrow{font-size:.875rem;font-weight:500;color:var(--accent);margin-bottom:16px}
 
 /* Découpe des mots (titres) : chaque mot monte depuis un masque */
@@ -362,12 +362,7 @@ em{font-style:normal;color:var(--accent)}  /* l'accent porte l'emphase, pas l'it
 }
 .photo-arch{border-radius:var(--arch);overflow:hidden;background:var(--navy-2);aspect-ratio:3/4.4}
 .photo-arch img{width:100%;height:100%;object-fit:cover}
-@supports (animation-timeline:view()){
-  @media (prefers-reduced-motion:no-preference){
-    .photo-arch img{scale:1.18;animation:img-parallax linear both;animation-timeline:view();animation-range:cover}
-    @keyframes img-parallax{from{translate:0 -6%}to{translate:0 6%}}
-  }
-}
+
 
 /* Icônes d'axe : le trait se dessine, puis le remplissage apparaît */
 .axis-fill{fill:currentColor;fill-rule:evenodd;opacity:.1;transition:opacity .5s var(--ease-out) .45s}
@@ -438,7 +433,7 @@ html:not(.js) .axis-draw{stroke-dashoffset:0}
 .story{color:var(--ink);background:var(--surface)}
 .story .tmap__canvas--masked{-webkit-mask-image:linear-gradient(to right,transparent,#000 20%,#000 80%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 20%,#000 80%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 .story h2,.story h3,.story .chapter__year{color:var(--ink)}
-.story .label{color:var(--accent)}
+.story .label{color:var(--ink-3)}
 .story.has-3d .story__grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
 .story__box{height:min(74vh,740px)}
 .story.has-3d .story__sticky{grid-template-rows:auto auto;align-content:safe center;row-gap:clamp(12px,2.6vh,32px);padding-bottom:clamp(10px,2.4vh,28px)}  /* le rail a sa propre rangée, sous le texte : il ne le recouvre jamais */
@@ -597,7 +592,7 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
 .bigrow__img{grid-column:3;grid-row:1;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:var(--fp,50% 40%);border-radius:var(--r-card);box-shadow:0 18px 40px -24px rgba(11,34,82,.55);pointer-events:none;transition:transform .6s var(--ease-out)}
 .bigrow:hover .bigrow__t,.bigrow:focus-visible .bigrow__t{transform:translateX(clamp(8px,1.6vw,26px));color:var(--accent)}
 .bigrow:hover .bigrow__go{transform:rotate(-45deg);background:var(--accent);color:var(--accent-ink)}
-.bigrow:hover .bigrow__img,.bigrow:focus-visible .bigrow__img{transform:scale(1.04)}
+
 @media (hover:none),(max-width:860px){
   .bigrow{grid-template-columns:1fr auto;grid-template-areas:"t go" "d go"}
   .bigrow__t{grid-area:t}.bigrow__d{grid-area:d}.bigrow__go{grid-area:go}
@@ -633,7 +628,7 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
 .page-hero__grid{display:grid;grid-template-columns:minmax(0,1fr)}
 .page-hero__copy{max-width:46rem}
 .page-hero .display--page{color:#fff;font-weight:600;font-size:clamp(2.6rem,1.1rem + 4.2vw,5.2rem);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
-.page-hero .display--page em{font-weight:600;color:var(--cta)}
+.page-hero .display--page em{font-weight:inherit;font-style:normal;color:inherit}
 .page-hero .lede{margin-top:1.6rem;color:rgba(255,255,255,.9);max-width:36rem}
 .page-hero .actions{margin-top:2.2rem}
 .page-hero .eyebrow,.page-hero .label{color:#A8CBF7}
@@ -661,7 +656,7 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
 .sp-cta__head{max-width:46rem;margin:0 auto clamp(32px,4vw,56px);text-align:center}
 .sp-cta h2{margin:0 auto;font-family:var(--font-display);font-weight:500;color:var(--ink);
   font-size:clamp(2.4rem,1.4rem + 4vw,5rem);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
-.sp-cta h2 em{font-weight:500;color:var(--accent)}
+.sp-cta h2 em{font-weight:inherit;font-style:normal;color:inherit}
 .sp-cta__head p{max-width:34rem;margin:clamp(14px,1.6vw,20px) auto 0;color:var(--ink-2);font-size:clamp(1.02rem,1.3vw,1.18rem);line-height:1.55;text-wrap:pretty}
 .paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
 .path{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r-card);background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;
@@ -674,7 +669,7 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
 .path__go{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;color:var(--accent)}
 .path__arw{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .2s var(--ease-out),opacity .2s}
 .path:hover{border-color:var(--line-strong);box-shadow:0 18px 40px -24px rgba(11,34,82,.45)}
-.path:hover .path__media img{transform:scale(1.04)}
+
 .path:hover .path__arw,.path:focus-visible .path__arw{transform:translateX(3px);opacity:1}
 .path:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 @media (max-width:760px){.paths{grid-template-columns:1fr}}
@@ -750,7 +745,7 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
 
 
 /* ---------- Projets : état vide + cartes prêtes ---------- */
-.empty{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,96px);align-items:center;margin-top:clamp(40px,6vw,72px);padding:clamp(28px,5vw,72px);border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.empty{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center;margin-top:clamp(40px,6vw,72px);padding:clamp(28px,5vw,72px);border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .empty__art{display:grid;place-items:center;aspect-ratio:3/3.8;max-width:260px;width:100%;border-radius:var(--arch);background:var(--accent-soft);color:var(--accent)}
 .empty__art .icon{width:72px;height:72px}
 .empty h3{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem)}
@@ -963,15 +958,19 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
    ailleurs, la page change simplement). L'en-tête reste en place. L'ancienne
    page recule et s'assombrit dans le bleu de marque ; la nouvelle monte depuis
    le bas, découpée en arche (la forme du logo), et l'arche s'aplatit en
-   arrivant. Moins d'une seconde ; seuls clip-path, transform et opacité bougent. */
+   arrivant.
+   Allégé : l'en-tête, identique d'une page à l'autre, n'est plus animé ;
+   attente avant l'arche 0,14 s → 0,06 s ; durées 0,5 s / 0,72 s → 0,42 s / 0,6 s.
+   Le prérendu au survol (js/site.js) charge et exécute la page suivante avant
+   le clic : le fil principal reste libre pendant l'animation. */
 @media (prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
   .site-header{view-transition-name:site-header}
   ::view-transition{background:var(--navy)}
-  ::view-transition-group(site-header){animation-duration:.5s;animation-timing-function:var(--ease-out)}
+  ::view-transition-group(site-header){animation:none}
   ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-fill-mode:both}
-  ::view-transition-old(root){animation:vt-recede .5s var(--ease-io) both}
-  ::view-transition-new(root){animation:vt-arch .72s var(--ease-out) .14s both}
+  ::view-transition-old(root){animation:vt-recede .42s var(--ease-io) both}
+  ::view-transition-new(root){animation:vt-arch .6s var(--ease-out) .06s both}
   @keyframes vt-recede{
     to{transform:translateY(-6vh) scale(.965);opacity:.18}
   }
@@ -980,6 +979,21 @@ html:not(.js) .vdesc{opacity:1;visibility:visible;transform:none;margin-bottom:1
     55%{clip-path:inset(12% 0 0 0 round 30vw 30vw 0 0 / 14vh 14vh 0 0)}
     to{clip-path:inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0);transform:none}
   }
+}
+
+/* ---------- Unslop : en-tête et titres plus calmes ----------
+   « Espace membres » devient un lien texte : un seul bouton dans l'en-tête
+   (Rejoindre). Les titres de section apparaissent d'un bloc (fondu court) ;
+   seul le grand titre de chaque page garde l'entrée mot par mot. */
+.portal-link,.pv-dark-top .site-header:not(.is-scrolled) .portal-link,.menu-open .portal-link{border-color:transparent;padding-inline:.75rem;font-weight:500}
+.portal-link:hover{background:none;border-color:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.pv-dark-top .site-header:not(.is-scrolled) .portal-link:hover,.menu-open .portal-link:hover{background:none;border-color:transparent;color:#fff;text-decoration:underline;text-underline-offset:4px}
+h2 em{color:inherit}
+.path .path__who,.bigrow .bigrow__who{color:var(--ink-3)}
+.js h2[data-words] .w__in{transform:none;transition:none}
+@media (prefers-reduced-motion:no-preference){
+  .js h2[data-words]{opacity:0;transform:translateY(12px)}
+  .js h2[data-words].is-in{opacity:1;transform:none;transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
 }
 
 /* ---------- Mouvement réduit : tout devient statique ---------- */
@@ -1111,23 +1125,18 @@ a.has-tr:hover .tr__b span,a.has-tr:focus-visible .tr__b span{transform:none}
 .cur.is-down.is-label .cur__c{scale:.9}
 .cur.is-text{opacity:0}
 
-/* retour en haut : un anneau qui se remplit avec la lecture, au-dessus de l'aide en ligne */
+/* retour en haut : un bouton simple, au-dessus de l'aide en ligne */
 .totop{position:fixed;right:29px;bottom:94px;z-index:9990;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;
   background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(13,26,63,.08),0 10px 24px -10px rgba(11,34,82,.45);cursor:pointer;
   opacity:0;visibility:hidden;translate:0 12px;transition:opacity .3s,translate .45s var(--ease-out),visibility 0s .3s,scale .2s var(--ease-out)}
 .totop.is-on{opacity:1;visibility:visible;translate:none;transition:opacity .3s,translate .45s var(--ease-out),visibility 0s,scale .2s var(--ease-out)}
 .totop:active{scale:.92}
 .totop svg{width:48px;height:48px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.totop__track{stroke:var(--line);stroke-width:2}
+.totop__track,.totop__bar{display:none}
 .totop__bar{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:24px 24px}
 .totop__arw{stroke:currentColor;stroke-width:2;transition:translate .35s var(--ease-out)}
 .totop:hover .totop__arw{translate:0 -3px}
 .totop:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px}
-@supports (animation-timeline:scroll()){
-  .totop__bar{animation:totop-fill linear both;animation-timeline:scroll(root)}
-  @keyframes totop-fill{to{stroke-dashoffset:0}}
-}
-@supports not (animation-timeline:scroll()){.totop__bar{display:none}}
 @media (max-width:575px){.totop{right:21px;bottom:86px}}
 html.menu-open .totop{opacity:0;visibility:hidden}
 

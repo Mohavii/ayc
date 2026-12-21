@@ -103,7 +103,7 @@
 
 
 /* onglets des axes */
-.ph__axes{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,20px)}
+.ph__axes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,20px)}
 .ph__ax{--c:#F08A55;position:relative;display:flex;align-items:baseline;gap:10px;min-height:52px;padding:14px 0 0;border:0;background:none;color:rgba(255,255,255,.62);
   font-family:var(--font-display);font-weight:500;font-size:1rem;text-align:left;cursor:pointer;transition:color .3s}
 .ph__ax:nth-child(2){--c:#FF8F9C}
@@ -164,7 +164,7 @@
   .ph__shot:nth-child(4){--fx:45%}
   .ph__shot:nth-child(5){--fx:84%}
   .ph::before{background:linear-gradient(180deg,rgba(11,34,82,.55) 0%,rgba(11,34,82,0) 14%,rgba(11,34,82,0) 24%,rgba(11,34,82,.78) 38%,#0B2252 56%)}
-  .ph__axes{grid-template-columns:repeat(6,auto);justify-content:start;gap:8px 22px;padding-right:72px}
+  .ph__axes{grid-template-columns:repeat(5,auto);justify-content:start;gap:8px 22px;padding-right:72px}
 }
 @media (max-width:575px){
   .ph{min-height:min(100svh,820px)}

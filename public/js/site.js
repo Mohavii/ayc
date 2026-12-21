@@ -795,3 +795,22 @@
     });
   }
 })();
+
+/* Navigation instantanée : la page visée est préchargée (prérendu) dès que
+   le pointeur s'attarde sur un lien interne, pour que la transition parte
+   sans attendre le réseau. Chrome et Edge ; ailleurs, rien ne change. */
+(function () {
+  'use strict';
+  if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+  var s = document.createElement('script');
+  s.type = 'speculationrules';
+  s.textContent = JSON.stringify({
+    prerender: [{ where: { and: [
+      { href_matches: '/*' },
+      { not: { href_matches: '/portal/*' } },
+      { not: { href_matches: '/api/*' } },
+      { not: { selector_matches: '[target], [download], [rel~=nofollow]' } }
+    ] }, eagerness: 'moderate' }]
+  });
+  document.head.appendChild(s);
+})();

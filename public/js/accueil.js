@@ -70,10 +70,11 @@
     /* rotation : un axe toutes les 3 s ; le trait sous l'onglet en cours se
        remplit pendant ce temps (CSS, .is-timing). En pause quand la souris est
        sur les onglets ou qu'un onglet a le focus, hors écran, onglet caché. */
-    var STEP = 3000, timer = 0, heroOn = true, held = false, paused = false;
+    /* AUTO : rotation automatique, coupée (unslop) ; le visiteur choisit l'axe */
+    var AUTO = false, STEP = 3000, timer = 0, heroOn = true, held = false, paused = false;
     var plan = function () {
       clearTimeout(timer);
-      if (reduce || !door) return;
+      if (!AUTO || reduce || !door) return;
       if (paused) { door.classList.remove('is-timing'); return; }
       /* relance le remplissage du trait depuis zéro */
       door.classList.remove('is-timing'); void door.offsetWidth; door.classList.add('is-timing');
