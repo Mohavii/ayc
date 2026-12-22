@@ -99,36 +99,56 @@
     var len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 2000);
     p.style.setProperty('--len', len);
   });
-  /* Stratégie : cinq portes cloutées. Dans le hero chacune s'ouvre sur sa scène. Plus bas, sur ordinateur,
-     on les traverse : la porte s'ouvre et grandit avec le défilement, puis le texte de l'axe entre.
-     Seul endroit du site qui lit la position de défilement ; rien ne tourne quand la section est hors écran. */
+  /* Stratégie : cinq portes cloutées. Survoler une porte l'élargit, zoome dans sa scène et affiche l'axe ;
+     en sortant, tout revient en place. Au doigt et au clavier, le bouton de la porte ouvre et referme. */
   var arcade = document.querySelector('.arcade');
   if (arcade) (function () {
-    var doors = Array.prototype.slice.call(arcade.querySelectorAll('.door'));
-    var axc = document.querySelector('.axc');
-    var grid = axc.querySelector('.axc__grid'), pin = axc.querySelector('.axc__pin');
-    var axcItems = Array.prototype.slice.call(axc.querySelectorAll('.axc__item'));
-    var hasIO = 'IntersectionObserver' in window;
+    var items = Array.prototype.slice.call(arcade.children);
+    var btns = items.map(function (it) { return it.querySelector('.arcade__b'); });
+    var cur = -1, timer = 0, paused = false, seen = [];
+    var wide = window.matchMedia('(min-width: 1001px)');
 
-    doors.forEach(function (d, i) {
-      setTimeout(function () { d.classList.add('is-open'); }, reduceMotion ? 0 : 450 + i * 170);
+    items.forEach(function (it, i) {
+      setTimeout(function () { it.querySelector('.door').classList.add('is-open'); }, reduceMotion ? 0 : 450 + i * 170);
     });
 
-    /* téléphone, tablette, écran bas : une porte avec chaque axe */
-    var picDoors = axcItems.map(function (it, i) {
-      var d = doors[i].cloneNode(true);
-      d.classList.remove('is-open');
-      it.querySelector('.axc__pic').appendChild(d);
-      return d;
+    var show = function (n) {
+      clearTimeout(timer);
+      if (n === cur) return;
+      cur = n;
+      arcade.classList.toggle('has-on', n > -1);
+      items.forEach(function (it, i) {
+        it.classList.toggle('is-on', i === n);
+        btns[i].setAttribute('aria-expanded', i === n ? 'true' : 'false');
+      });
+    };
+    var later = function (n, ms) { clearTimeout(timer); timer = setTimeout(function () { show(n); }, ms); };
+
+    items.forEach(function (it, i) {
+      /* un court délai évite que tout s'ouvre quand la souris ne fait que passer */
+      it.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && wide.matches) later(i, cur < 0 ? 90 : 140); });
+      btns[i].addEventListener('click', function (e) {
+        var mouse = e.pointerType === 'mouse' && wide.matches;
+        show(cur === i && !mouse ? -1 : i);
+      });
     });
-    if (hasIO && !reduceMotion) {
-      var picIO = new IntersectionObserver(function (ens) {
-        ens.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-open'); picIO.unobserve(en.target); } });
-      }, { threshold: 0.35 });
-      picDoors.forEach(function (d) { picIO.observe(d); });
-    } else picDoors.forEach(function (d) { d.classList.add('is-open'); });
-    /* les boucles 3D (portes, cartes) : chargées et lues seulement quand elles sont à l'écran */
-    var paused = false, seen = [];
+    arcade.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && wide.matches) later(-1, 220); });
+    arcade.addEventListener('focusout', function (e) { if (wide.matches && e.relatedTarget && !arcade.contains(e.relatedTarget)) show(-1); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(-1); });
+    document.addEventListener('pointerdown', function (e) { if (wide.matches && cur > -1 && !arcade.contains(e.target)) show(-1); });
+
+    /* un lien vers un axe (depuis l'accueil) ouvre sa porte */
+    var fromHash = function () {
+      for (var i = 0; i < items.length; i++) if ('#' + items[i].id === location.hash) {
+        show(i);
+        /* une fois l'axe déplié, sinon la page glisse pendant l'ouverture */
+        if (!wide.matches) (function (it) { setTimeout(function () { it.scrollIntoView({ block: 'start', behavior: 'instant' }); }, reduceMotion ? 0 : 450); })(items[i]);
+      }
+    };
+    window.addEventListener('load', fromHash);
+    window.addEventListener('hashchange', fromHash);
+
+    /* les boucles 3D : chargées et lues seulement quand elles sont à l'écran */
     var saver = navigator.connection && navigator.connection.saveData;
     var playLoop = function (im, on) {
       var v = im.nextElementSibling;
@@ -144,173 +164,12 @@
       } else if (v) v.pause();
     };
     var loops = Array.prototype.slice.call(document.querySelectorAll('img[data-loop]'));
-    if (hasIO) {
+    if ('IntersectionObserver' in window) {
       var loopIO = new IntersectionObserver(function (ens) {
         ens.forEach(function (en) { seen[loops.indexOf(en.target)] = en.isIntersecting; playLoop(en.target, en.isIntersecting); });
       });
       loops.forEach(function (v) { loopIO.observe(v); });
     }
-
-    /* ---- la traversée ----
-       Un seul décor 3D (js/strategie-3d.js) : le défilement avance la caméra. Elle passe la porte,
-       puis s'arrête devant chaque sous-axe, dont la ligne s'allume dans le panneau.
-       Sur téléphone, la même traversée avec une fiche en bas et un rendu plus léger.
-       Sans WebGL, sur écran bas, en mouvement réduit ou en économie de données (téléphone) : la page normale, une porte par axe. */
-    var STEP = 4;      /* hauteurs d'écran par axe */
-    var READ = 0.52;   /* moment d'un axe où le texte est posé */
-    var walk = null, walking = false, near = false, frame = 0, engine = null, broken = false, loading = false;
-    var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-    var span = function (t, a, b) { return clamp01((t - a) / (b - a)); };
-    var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
-
-    var phone = window.matchMedia('(max-width:900px)');
-    var gpu = null;
-    var hasGPU = function () {
-      if (gpu !== null) return gpu;
-      try {
-        var x = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-        gpu = !!x; if (x) { var l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); }
-      } catch (e) { gpu = false; }
-      return gpu;
-    };
-
-    var buildWalk = function () {
-      var box = document.createElement('div'), canvas = document.createElement('canvas');
-      box.className = 'wk'; box.setAttribute('aria-hidden', 'true'); box.appendChild(canvas);
-      pin.insertBefore(box, pin.firstChild);
-      var nav = document.createElement('nav'); nav.className = 'wk__nav'; nav.setAttribute('aria-label', 'Axes');
-      var links = axcItems.map(function (it, i) {
-        var a = document.createElement('a'); a.href = '#' + it.id; a.style.setProperty('--c', 'var(--ax-' + (i + 1) + ')');
-        a.setAttribute('aria-label', it.querySelector('h2').textContent); nav.appendChild(a); return a;
-      });
-      /* la traversée est longue : toujours une sortie visible */
-      var skip = document.createElement('a'); skip.className = 'wk__skip'; skip.href = '#terrain'; skip.textContent = 'Passer';
-      skip.setAttribute('aria-label', 'Passer la traversée des cinq axes');
-      skip.addEventListener('click', function (e) {
-        var end = document.getElementById('cta-title'), host = document.getElementById('terrain');
-        if (!end || !host || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        e.preventDefault();
-        window.scrollTo({ top: Math.min(host.getBoundingClientRect().top, end.getBoundingClientRect().top - 130) + window.scrollY, behavior: 'instant' });
-        end.focus({ preventScroll: true });
-      });
-      pin.appendChild(nav); pin.appendChild(skip);
-      canvas.addEventListener('webglcontextlost', function () { fail(); });
-      return { canvas: canvas, nav: nav, links: links, intros: axcItems.map(function (it) { return it.querySelector('.axc__p'); }), rows: axcItems.map(function (it) { return Array.prototype.slice.call(it.querySelectorAll('.axc__sub > div')); }) };
-    };
-    /* le décor ne vient pas : on garde l'axe qu'on lisait et on repasse à la page normale */
-    var fail = function () {
-      if (broken) return;
-      broken = true; engine = null;
-      var was = walking, i = Math.floor(progress()); setMode();
-      if (was && i >= 0 && i < 5) axcItems[i].scrollIntoView({ block: 'start', behavior: 'instant' });
-    };
-    var script = function (src, then) {
-      var s = document.createElement('script'); s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s);
-    };
-    var loadEngine = function () {
-      if (loading || broken || !walking) return;
-      loading = true;
-      script('js/vendor/three.min.js', function () { script('js/strategie-3d.js?v=2', function () {
-        try { engine = window.AYCWalk3D.create({ canvas: walk.canvas, low: phone.matches }); } catch (e) { fail(); return; }
-        fit();
-        /* un premier rendu de chaque monde avant d'y arriver : pas d'à-coup à la porte */
-        var warm = [0.3, 1.3, 2.3, 3.3, 4.3];
-        (function next() {
-          if (!engine) return;
-          if (warm.length) { engine.render(warm.shift(), 0, 0, 0); setTimeout(next, 30); return; }
-          walk.warm = true; ask();
-        })();
-      }); });
-    };
-
-    var ratio = Math.min(window.devicePixelRatio || 1, 1.5), wide = 0, high = 0, time = 0, last = 0, slow = 0, shown = null;
-    var fitted = '';
-    var fit = function () {
-      wide = pin.clientWidth; high = pin.clientHeight;
-      var key = wide + 'x' + high + '@' + ratio;   /* la barre d'adresse déclenche « resize » sans rien changer ici */
-      if (engine && key !== fitted) { fitted = key; engine.size(wide, high, ratio); }
-    };
-    var progress = function () { return -grid.getBoundingClientRect().top / (pin.clientHeight * STEP); };
-
-    var draw = function (now) {
-      frame = 0;
-      if (!walking) return;
-      var p = progress(), dt = last ? now - last : 16; last = now;
-      /* machine lente : on baisse la finesse de l'image plutôt que la fluidité */
-      if (walk.warm && dt < 200) { slow = slow * 0.95 + dt * 0.05; if (slow > 26 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.8); slow = 16; fit(); } else if (slow > 34 && engine) { engine.noShadow(); slow = 16; } }
-      if (!paused) time = (time + Math.min(dt, 60) / 1000) % 6;
-      var q = Math.max(0, Math.min(5, p));
-      if (shown === null || Math.abs(q - shown) > 0.8) shown = q; else shown += (q - shown) * (1 - Math.exp(-dt / 140));
-      if (Math.abs(q - shown) < 0.0004) shown = q;
-      var cur = Math.min(4, Math.floor(shown)), shift = 0, lift = 0, small = phone.matches;
-      axcItems.forEach(function (it, i) {
-        var t = shown - i, inn = easeOut(small ? span(t, 0.28, 0.4) : span(t, 0.36, 0.5)), out = i === 4 ? 0 : span(t, 1, 1.09), on = inn > 0 && out < 1;
-        it.style.visibility = on ? 'visible' : 'hidden';
-        if (!on) return;
-        /* la fiche du téléphone repart par le bas ; le décor se centre dans la place qui reste */
-        it.style.transform = 'translateY(' + (small ? 1 - inn + out * out : 1 - inn - out * out) * high + 'px)';
-        if (small) lift = Math.max(lift, Math.min(inn, 1 - out) * (it.offsetHeight - 60) / 2);
-        else shift = Math.max(shift, Math.min(inn, 1 - out) * (it.offsetLeft + it.offsetWidth) / 2);
-        var beat = engine && !(small && t < 0.54) ? engine.beatAt(i, Math.min(t, 1)) : -1;   /* téléphone : le temps de lire l'axe d'abord */
-        walk.rows[i].forEach(function (r, k) { r.classList.toggle('is-now', k === beat); });
-        walk.intros[i].classList.toggle('is-now', beat < 0);
-      });
-      walk.links.forEach(function (a, i) {
-        if (i === cur && p > -0.2) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      });
-      root.classList.toggle('in-walk', p > -0.12 && p < 5.12);
-      if (engine && walk.warm) { engine.render(shown, time, shift, -lift); walk.canvas.classList.add('is-ready'); }
-      if (near && !document.hidden && (!paused || shown !== q)) frame = requestAnimationFrame(draw); else last = 0;
-    };
-    var ask = function () { if (walking && near && !frame) frame = requestAnimationFrame(draw); };
-    var goAxis = function (i) {
-      window.scrollTo({ top: grid.getBoundingClientRect().top + window.scrollY + (i + READ) * pin.clientHeight * STEP, behavior: 'instant' });
-      shown = null;
-    };
-
-    var setMode = function () {
-      var ok = !broken && !reduceMotion && hasIO && (phone.matches
-        ? window.matchMedia('(orientation:portrait) and (min-height:480px)').matches && !saver && !(navigator.deviceMemory < 3)
-        : window.matchMedia('(min-height:560px)').matches) && hasGPU();
-      if (ok) {
-        if (!walk) walk = buildWalk();
-        axc.classList.add('is-walk');
-        axc.style.setProperty('--len', 5 * STEP * 100 + 'lvh');
-        /* texte agrandi : si un panneau déborde, on garde la page normale */
-        ok = axcItems.every(function (it) { return it.offsetHeight < parseFloat(getComputedStyle(it).maxHeight) - 1; });
-      }
-      if (!ok) {
-        axc.classList.remove('is-walk'); root.classList.remove('in-walk');
-        axcItems.forEach(function (it) { it.style.transform = it.style.visibility = ''; });
-      }
-      walking = ok;
-      if (ok) { fit(); if (near) loadEngine(); }
-      ask();
-    };
-    var axisOf = function (h) { for (var i = 0; i < axcItems.length; i++) if ('#' + axcItems[i].id === h) return i; return -1; };
-    setMode();
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', setMode);
-    document.addEventListener('visibilitychange', ask);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setMode);
-    if (hasIO) new IntersectionObserver(function (es) { near = es[0].isIntersecting; if (near) loadEngine(); ask(); }, { rootMargin: '20% 0px' }).observe(grid);
-    /* le décor se charge une fois la page affichée, avant qu'on y arrive */
-    window.addEventListener('load', function () { setTimeout(loadEngine, saver ? 1e8 : 1200); });
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      var i = a && walking ? axisOf(a.getAttribute('href')) : -1;
-      if (i < 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      history.pushState(null, '', a.getAttribute('href'));
-      goAxis(i);
-      if (frame) cancelAnimationFrame(frame);
-      draw(performance.now());   /* le panneau doit être visible pour recevoir le focus */
-      var h = axcItems[i].querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
-    });
-    var fromHash = function () { var i = axisOf(location.hash); if (walking && i > -1) { goAxis(i); ask(); } };
-    window.addEventListener('load', fromHash);
-    window.addEventListener('popstate', fromHash);
-
     var pauseBtn = document.querySelector('[data-pause]');
     if (pauseBtn && !reduceMotion) {
       pauseBtn.hidden = false;
@@ -318,7 +177,6 @@
         paused = root.classList.toggle('scenes-off');
         pauseBtn.querySelector('span').textContent = paused ? 'Relancer les animations' : 'Mettre les animations en pause';
         loops.forEach(function (v, i) { playLoop(v, !!seen[i]); });
-        ask();
       });
     }
   })();
