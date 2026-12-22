@@ -1,5 +1,5 @@
 /* Association YOUTH CLUBs | site public | comportements
-   Aucune dépendance. Aucun écouteur "scroll" : IntersectionObserver seulement.
+   Aucune dépendance. IntersectionObserver plutôt que "scroll" (sauf la traversée de la page Stratégie).
    Tout le mouvement respecte prefers-reduced-motion. */
 (function () {
   'use strict';
@@ -99,6 +99,207 @@
     var len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 2000);
     p.style.setProperty('--len', len);
   });
+  /* Stratégie : cinq portes cloutées. Dans le hero chacune s'ouvre sur sa scène. Plus bas, sur ordinateur,
+     on les traverse : la porte s'ouvre et grandit avec le défilement, puis le texte de l'axe entre.
+     Seul endroit du site qui lit la position de défilement ; rien ne tourne quand la section est hors écran. */
+  var arcade = document.querySelector('.arcade');
+  if (arcade) (function () {
+    var doors = Array.prototype.slice.call(arcade.querySelectorAll('.door'));
+    var axc = document.querySelector('.axc');
+    var grid = axc.querySelector('.axc__grid'), pin = axc.querySelector('.axc__pin');
+    var axcItems = Array.prototype.slice.call(axc.querySelectorAll('.axc__item'));
+    var hasIO = 'IntersectionObserver' in window;
+
+    doors.forEach(function (d, i) {
+      setTimeout(function () { d.classList.add('is-open'); }, reduceMotion ? 0 : 450 + i * 170);
+    });
+
+    /* téléphone, tablette, écran bas : une porte avec chaque axe */
+    var picDoors = axcItems.map(function (it, i) {
+      var d = doors[i].cloneNode(true);
+      d.classList.remove('is-open');
+      it.querySelector('.axc__pic').appendChild(d);
+      return d;
+    });
+    if (hasIO && !reduceMotion) {
+      var picIO = new IntersectionObserver(function (ens) {
+        ens.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-open'); picIO.unobserve(en.target); } });
+      }, { threshold: 0.35 });
+      picDoors.forEach(function (d) { picIO.observe(d); });
+    } else picDoors.forEach(function (d) { d.classList.add('is-open'); });
+    /* les boucles 3D (portes, cartes) : chargées et lues seulement quand elles sont à l'écran */
+    var paused = false, seen = [];
+    var saver = navigator.connection && navigator.connection.saveData;
+    var playLoop = function (im, on) {
+      var v = im.nextElementSibling;
+      if (on && !paused && !reduceMotion && !saver) {
+        if (!v) {
+          v = document.createElement('video');
+          v.muted = v.loop = v.playsInline = true; v.disablePictureInPicture = true; v.tabIndex = -1;
+          v.addEventListener('playing', function () { v.style.opacity = 1; });   /* l'image fixe reste dessous */
+          v.src = im.getAttribute('data-loop');
+          im.parentNode.appendChild(v);
+        }
+        var q = v.play(); if (q && q.catch) q.catch(function () {});
+      } else if (v) v.pause();
+    };
+    var loops = Array.prototype.slice.call(document.querySelectorAll('img[data-loop]'));
+    if (hasIO) {
+      var loopIO = new IntersectionObserver(function (ens) {
+        ens.forEach(function (en) { seen[loops.indexOf(en.target)] = en.isIntersecting; playLoop(en.target, en.isIntersecting); });
+      });
+      loops.forEach(function (v) { loopIO.observe(v); });
+    }
+
+    /* ---- la traversée ----
+       Un seul décor 3D (js/strategie-3d.js) : le défilement avance la caméra. Elle passe la porte,
+       puis s'arrête devant chaque sous-axe, dont la ligne s'allume dans le panneau.
+       Sans WebGL, sur petit écran ou en mouvement réduit : la page normale, une porte par axe. */
+    var STEP = 2.6;    /* hauteurs d'écran par axe */
+    var READ = 0.52;   /* moment d'un axe où le texte est posé */
+    var walk = null, walking = false, near = false, frame = 0, engine = null, broken = false, loading = false;
+    var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var span = function (t, a, b) { return clamp01((t - a) / (b - a)); };
+    var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
+
+    var gpu = null;
+    var hasGPU = function () {
+      if (gpu !== null) return gpu;
+      try {
+        var x = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+        gpu = !!x; if (x) { var l = x.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); }
+      } catch (e) { gpu = false; }
+      return gpu;
+    };
+
+    var buildWalk = function () {
+      var box = document.createElement('div'), canvas = document.createElement('canvas');
+      box.className = 'wk'; box.setAttribute('aria-hidden', 'true'); box.appendChild(canvas);
+      pin.insertBefore(box, pin.firstChild);
+      var nav = document.createElement('nav'); nav.className = 'wk__nav'; nav.setAttribute('aria-label', 'Axes');
+      var links = axcItems.map(function (it, i) {
+        var a = document.createElement('a'); a.href = '#' + it.id; a.style.setProperty('--c', 'var(--ax-' + (i + 1) + ')');
+        a.setAttribute('aria-label', it.querySelector('h2').textContent); nav.appendChild(a); return a;
+      });
+      pin.appendChild(nav);
+      canvas.addEventListener('webglcontextlost', function () { fail(); });
+      return { canvas: canvas, nav: nav, links: links, rows: axcItems.map(function (it) { return Array.prototype.slice.call(it.querySelectorAll('.axc__sub > div')); }) };
+    };
+    /* le décor ne vient pas : on garde l'axe qu'on lisait et on repasse à la page normale */
+    var fail = function () {
+      if (broken) return;
+      broken = true; engine = null;
+      var was = walking, i = Math.floor(progress()); setMode();
+      if (was && i >= 0 && i < 5) axcItems[i].scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    var script = function (src, then) {
+      var s = document.createElement('script'); s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s);
+    };
+    var loadEngine = function () {
+      if (loading || broken || !walking) return;
+      loading = true;
+      script('js/vendor/three.min.js', function () { script('js/strategie-3d.js?v=1', function () {
+        try { engine = window.AYCWalk3D.create({ canvas: walk.canvas }); } catch (e) { fail(); return; }
+        fit();
+        /* un premier rendu de chaque monde avant d'y arriver : pas d'à-coup à la porte */
+        var warm = [0.3, 1.3, 2.3, 3.3, 4.3];
+        (function next() {
+          if (!engine) return;
+          if (warm.length) { engine.render(warm.shift(), 0, 0, 0); setTimeout(next, 30); return; }
+          walk.warm = true; ask();
+        })();
+      }); });
+    };
+
+    var ratio = Math.min(window.devicePixelRatio || 1, 1.5), wide = 0, high = 0, time = 0, last = 0, slow = 0, shown = null;
+    var fit = function () { wide = pin.clientWidth; high = pin.clientHeight; if (engine) engine.size(wide, high, ratio); };
+    var progress = function () { return -grid.getBoundingClientRect().top / (pin.clientHeight * STEP); };
+
+    var draw = function (now) {
+      frame = 0;
+      if (!walking) return;
+      var p = progress(), dt = last ? now - last : 16; last = now;
+      /* machine lente : on baisse la finesse de l'image plutôt que la fluidité */
+      if (walk.warm && dt < 200) { slow = slow * 0.95 + dt * 0.05; if (slow > 26 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.8); slow = 16; fit(); } }
+      if (!paused) time = (time + Math.min(dt, 60) / 1000) % 6;
+      var q = Math.max(0, Math.min(5, p));
+      if (shown === null || Math.abs(q - shown) > 0.8) shown = q; else shown += (q - shown) * (1 - Math.exp(-dt / 90));
+      if (Math.abs(q - shown) < 0.0004) shown = q;
+      var cur = Math.min(4, Math.floor(shown)), shift = 0;
+      axcItems.forEach(function (it, i) {
+        var t = shown - i, inn = easeOut(span(t, 0.36, 0.5)), out = i === 4 ? 0 : span(t, 1, 1.09), on = inn > 0 && out < 1;
+        it.style.visibility = on ? 'visible' : 'hidden';
+        if (!on) return;
+        it.style.transform = 'translateY(' + ((1 - inn) - out * out) * high + 'px)';
+        shift = Math.max(shift, Math.min(inn, 1 - out) * (it.offsetLeft + it.offsetWidth) / 2);
+        var beat = engine ? engine.beatAt(i, Math.min(t, 1)) : -1;
+        walk.rows[i].forEach(function (r, k) { r.classList.toggle('is-now', k === beat); });
+      });
+      walk.links.forEach(function (a, i) {
+        if (i === cur && p > -0.2) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      if (engine && walk.warm) { engine.render(shown, time, shift, 0); walk.canvas.classList.add('is-ready'); }
+      if (near && !document.hidden && (!paused || shown !== q)) frame = requestAnimationFrame(draw); else last = 0;
+    };
+    var ask = function () { if (walking && near && !frame) frame = requestAnimationFrame(draw); };
+    var goAxis = function (i) {
+      window.scrollTo({ top: grid.getBoundingClientRect().top + window.scrollY + (i + READ) * pin.clientHeight * STEP, behavior: 'instant' });
+      shown = null;
+    };
+
+    var setMode = function () {
+      var ok = !broken && !reduceMotion && hasIO && window.matchMedia('(min-width:901px) and (min-height:560px)').matches && hasGPU();
+      if (ok) {
+        if (!walk) walk = buildWalk();
+        axc.classList.add('is-walk');
+        axc.style.setProperty('--len', 5 * STEP * 100 + 'svh');
+        /* texte agrandi : si un panneau déborde, on garde la page normale */
+        ok = axcItems.every(function (it) { return it.offsetHeight < parseFloat(getComputedStyle(it).maxHeight) - 1; });
+      }
+      if (!ok) {
+        axc.classList.remove('is-walk');
+        axcItems.forEach(function (it) { it.style.transform = it.style.visibility = ''; });
+      }
+      walking = ok;
+      if (ok) { fit(); if (near) loadEngine(); }
+      ask();
+    };
+    var axisOf = function (h) { for (var i = 0; i < axcItems.length; i++) if ('#' + axcItems[i].id === h) return i; return -1; };
+    setMode();
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', setMode);
+    document.addEventListener('visibilitychange', ask);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setMode);
+    if (hasIO) new IntersectionObserver(function (es) { near = es[0].isIntersecting; if (near) loadEngine(); ask(); }, { rootMargin: '20% 0px' }).observe(grid);
+    /* le décor se charge une fois la page affichée, avant qu'on y arrive */
+    window.addEventListener('load', function () { setTimeout(loadEngine, saver ? 1e8 : 1200); });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      var i = a && walking ? axisOf(a.getAttribute('href')) : -1;
+      if (i < 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      history.pushState(null, '', a.getAttribute('href'));
+      goAxis(i);
+      if (frame) cancelAnimationFrame(frame);
+      draw(performance.now());   /* le panneau doit être visible pour recevoir le focus */
+      var h = axcItems[i].querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    });
+    var fromHash = function () { var i = axisOf(location.hash); if (walking && i > -1) { goAxis(i); ask(); } };
+    window.addEventListener('load', fromHash);
+    window.addEventListener('popstate', fromHash);
+
+    var pauseBtn = document.querySelector('[data-pause]');
+    if (pauseBtn && !reduceMotion) {
+      pauseBtn.hidden = false;
+      pauseBtn.addEventListener('click', function () {
+        paused = root.classList.toggle('scenes-off');
+        pauseBtn.querySelector('span').textContent = paused ? 'Relancer les animations' : 'Mettre les animations en pause';
+        loops.forEach(function (v, i) { playLoop(v, !!seen[i]); });
+        ask();
+      });
+    }
+  })();
+
   var drawHosts = document.querySelectorAll('[data-draw]');
   if ('IntersectionObserver' in window && !reduceMotion) {
     var dio = new IntersectionObserver(function (entries) {
@@ -156,7 +357,13 @@
       vItems.forEach(function (it, k) { it.classList.toggle('is-active', k === i); it.querySelector('button').setAttribute('aria-current', k === i ? 'true' : 'false'); });
       vDescs.forEach(function (d, k) { d.classList.toggle('is-active', k === i); });
     });
-    vItems.forEach(function (it, i) { it.querySelector('button').addEventListener('click', function () { if (vStep) vStep.go(i); }); });
+    vItems.forEach(function (it, i) { it.querySelector('button').addEventListener('click', function () {
+      /* écran court : la scène n'est pas épinglée, on change la valeur sur place */
+      if (window.matchMedia('(max-height:619px)').matches) {
+        vItems.forEach(function (o, k) { o.classList.toggle('is-active', k === i); o.querySelector('button').setAttribute('aria-current', k === i ? 'true' : 'false'); });
+        vDescs.forEach(function (d, k) { d.classList.toggle('is-active', k === i); });
+      } else if (vStep) vStep.go(i);
+    }); });
   }
 
   /* ---------------------------------------------------------------
@@ -242,8 +449,8 @@
       /* fenêtres, menus, chat : leurs flèches leur appartiennent */
       if (t && t.closest && t.closest('[role="dialog"],[role="menu"],[role="listbox"],[role="slider"],.ayc-chat-root,details[open]')) return;
       var k = e.key, dir = 0;
-      if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown') dir = 1;
-      else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') dir = -1;
+      if (k === 'ArrowDown' || k === 'PageDown') dir = 1;
+      else if (k === 'ArrowUp' || k === 'PageUp') dir = -1;
       /* Espace (Maj + Espace) : une étape aussi, sauf sur un bouton ou un lien qu'elle active */
       else if (k === ' ' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY') dir = e.shiftKey ? -1 : 1;
       if (!dir) return;
@@ -492,7 +699,7 @@
               map3d = AYCMap3D.mount({
                 box: box, geo: geo, reducedMotion: reduceMotion,
                 pins: pins.map(function (p) { return { el: p.el, city: p.city, x: p.x * 6, y: p.y * 11.875 }; }),
-                onHover: function (name) { if (!current && !regionName) { if (name) setCaption(name, 'clique pour t’y rapprocher.'); else setCaption('', ''); } },
+                onHover: function (name) { if (!current && !regionName) { if (name) setCaption(name, 'clique pour l’agrandir.'); else setCaption('', ''); } },
                 onRegion: function (name) { selectRegion(name); }
               });
             } catch (err) { map3d = null; return false; }
@@ -574,6 +781,8 @@
     }
     function openModal(e) {
       opener = (e && e.currentTarget) || document.activeElement;
+      if (formWrap) formWrap.hidden = false;
+      if (success) success.classList.remove('is-visible');
       overlay.classList.add('is-open');
       root.classList.add('is-locked');
       var f = focusables();
@@ -593,7 +802,8 @@
       if (e.key === 'Tab') {
         var f = focusables(); if (!f.length) return;
         var first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        var inList = f.indexOf(document.activeElement) > -1;
+        if (e.shiftKey && (document.activeElement === first || !inList)) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
@@ -631,8 +841,22 @@
           if (!check(input) && !firstBad) firstBad = input;
         });
         if (firstBad) { firstBad.focus(); return; }
-        /* Aucun service d'envoi n'est branché pour ce formulaire (comportement d'origine conservé) :
-           la confirmation s'affiche localement. Voir REDESIGN-NOTES.md. */
+        /* Aucun service d'envoi n'est branché : on prépare un email que la personne
+           envoie elle-même. Ne jamais afficher « envoyé » ici. */
+        var val = function (n) { return (form.elements[n].value || '').trim(); };
+        var to = 'adhesion@youthclubs.tn', subject = 'Ouvrir un YOUTH CLUB : ' + val('school');
+        var text = 'Bonjour,\n\nJe souhaite ouvrir un YOUTH CLUB dans mon établissement.\n\nNom : ' + val('name') + '\nÂge : ' + val('age') +
+          '\nÉtablissement : ' + val('school') + '\nTéléphone : ' + val('phone') + '\nEmail : ' + val('email') + '\n';
+        var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+        var openA = overlay.querySelector('[data-mail-open]'), copyB = overlay.querySelector('[data-mail-copy]'), state = overlay.querySelector('[data-mail-state]');
+        if (openA) openA.href = href;
+        if (copyB) copyB.onclick = function () {
+          var full = 'À : ' + to + '\nObjet : ' + subject + '\n\n' + text;
+          var ok = function () { state.textContent = 'Message copié. Colle-le dans un email à ' + to + '.'; };
+          var ko = function () { state.textContent = 'La copie est bloquée. Écris directement à ' + to + '.'; };
+          if (navigator.clipboard) navigator.clipboard.writeText(full).then(ok, ko); else ko();
+        };
+        window.location.href = href;
         if (formWrap) formWrap.hidden = true;
         if (success) { success.classList.add('is-visible'); var h = success.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }
       });
@@ -814,3 +1038,6 @@
   });
   document.head.appendChild(s);
 })();
+
+/* dernière ligne : tout s'est exécuté, l'en-tête garde la classe « js » */
+window.__ayc = 1;
