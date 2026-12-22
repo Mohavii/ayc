@@ -242,17 +242,26 @@
    hauteur est réglée pour que les bords de l'écran tombent à --bow sous le sommet. */
 #main{--bow:clamp(44px,6vw,96px)}
 .ph{padding-bottom:calc(clamp(28px,3.5vw,44px) + var(--bow))}
-.vue{--ciel:#3AB8EA;position:relative;z-index:1;margin-top:calc(-1 * var(--bow));padding:calc(clamp(40px,5vw,72px) + var(--bow) * .6) 0 var(--section-y);overflow:clip}
-.vue::before{content:"";position:absolute;z-index:-2;top:0;left:-60%;width:220%;height:calc(var(--bow) * 18.4);min-height:200%;border-radius:50%/calc(var(--bow) * 9.2);background:var(--ciel)}
-/* la vision comme dans la charte (p. 7 et 35) : chaque idée porte la couleur et
-   l'icône de son axe ; derrière, le « يوث » calligraphié de la page 46 */
-.vue__youth{position:absolute;z-index:-1;right:max(-60px,calc((100vw - var(--maxw)) / 2 - 90px));bottom:-40px;width:min(37vw,560px);height:auto;fill:#3976BB}
-.vue h2{display:inline-block;padding-bottom:.25em;border-bottom:4px solid currentColor;font-weight:800;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);line-height:1.1}
-.vue__texte{max-width:min(15.5em,64vw);margin-top:.7em;color:var(--ink);font:700 clamp(1.75rem,1rem + 2.5vw,3.3rem)/1.42 var(--font-display);letter-spacing:-.03em}
-.mot{padding:.02em .2em .08em 0;background:var(--c);color:var(--t);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.mot__tete{white-space:nowrap}
-.mot svg{--trait:4.5;display:inline-block;width:.94em;height:.94em;margin:0 .2em 0 .12em;vertical-align:-.14em;background:#fff;color:var(--c)}
-.mot--1{--c:#ED6930;--t:var(--ink)}.mot--2{--c:#C31F33;--t:#fff}.mot--3{--c:#0B7F2F;--t:#fff}.mot--4{--c:#1B496A;--t:#fff}.mot--5{--c:#F7A420;--t:var(--ink)}
+.vue{position:relative;z-index:1;margin-top:calc(-1 * var(--bow));padding:calc(clamp(40px,5vw,72px) + var(--bow) * .6) 0 var(--section-y);overflow:clip}
+.vue__fond{position:absolute;z-index:-2;top:0;left:-60%;width:220%;height:200%;border-radius:50%/calc(var(--bow) * 9.2);background:#F7FCFF;overflow:hidden}
+/* taches de bleu pâle qui dérivent, d'après « Floating Gradient »
+   (moumensoliman, 21st.dev), refait en CSS avec les bleus de la charte */
+.vue__fond div{position:absolute;top:0;left:27.27%;width:45.46%;height:50%}
+.vue__fond i{position:absolute;width:max(60vw,460px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--b),transparent);animation:vue-derive var(--d) ease-in-out infinite alternate;will-change:transform}
+.vue__fond i:nth-child(1){--b:rgba(58,184,234,.24);--d:9s;--x:22vw;--y:8vw;left:-18vw;top:-10vw}
+.vue__fond i:nth-child(2){--b:rgba(57,118,187,.12);--d:12s;--x:-24vw;--y:-8vw;right:-16vw;bottom:-14vw}
+.vue__fond i:nth-child(3){--b:rgba(58,184,234,.18);--d:15s;--x:14vw;--y:-14vw;left:26vw;top:34%}
+@keyframes vue-derive{to{transform:translate(var(--x),var(--y)) scale(1.2)}}
+.ph.is-held ~ .vue i{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.vue__fond i{animation:none}}
+/* la vision comme dans la charte (p. 7 et 35) : chaque idée porte la couleur de
+   son axe ; à côté, le « يوث » calligraphié de la page 46 */
+.vue__youth{position:absolute;z-index:-1;right:max(-60px,calc((100vw - var(--maxw)) / 2 - 90px));bottom:-40px;width:min(37vw,560px);height:auto;fill:#3AB8EA}
+.vue h2{display:inline-block;padding-bottom:.25em;border-bottom:4px solid #3976BB;font-weight:800;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);line-height:1.1}
+.vue__texte{max-width:min(15.5em,64vw);margin-top:.7em;color:var(--ink);font:700 clamp(1.75rem,1rem + 2.5vw,3.3rem)/1.3 var(--font-display);letter-spacing:-.03em}
+.mot{font-weight:800;color:var(--c)}
+/* orange, vert et jaune un peu foncés pour rester lisibles sur fond clair */
+.mot--1{--c:#D64F12}.mot--2{--c:#C31F33}.mot--3{--c:#0B8A32}.mot--4{--c:#1F5F9E}.mot--5{--c:#B26900}
 @media (max-width:860px){.vue__texte{max-width:none}.vue{padding-bottom:clamp(220px,58vw,420px)}.vue__youth{right:-40px;bottom:-70px;width:min(76vw,480px)}}
 .h-axes,.h-values{position:relative;z-index:1;margin-top:calc(-1 * var(--sheet-r));border-radius:var(--sheet-r) var(--sheet-r) 0 0;
   box-shadow:0 -18px 40px -30px rgba(39,40,99,.2)}
@@ -311,7 +320,7 @@
 .porte::before{content:"";position:absolute;inset:10px;border:5px dotted currentColor;border-bottom:0;border-radius:999px 999px 0 0;opacity:.42;pointer-events:none}
 .porte svg{width:92px;height:92px;margin:0 auto auto}
 .porte .axis-fill{fill:currentColor;opacity:.18}
-.porte__trait{fill:none;stroke:currentColor;stroke-width:var(--trait,1.6);stroke-linejoin:round}
+.porte__trait{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .porte h3{margin-top:32px;color:inherit;font-weight:700;font-size:1.55rem;line-height:1.08}
 .porte p{margin-top:12px;font-size:1.02rem;line-height:1.45}
 .porte:hover::before,.porte:focus-visible::before{opacity:1}
