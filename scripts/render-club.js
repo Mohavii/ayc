@@ -300,13 +300,13 @@ function renderFormPage(club, formId, form, apiBaseUrl) {
         <p class="form-state" id="formState" role="alert"></p>
         <div class="form-actions">
           <button type="submit" class="btn btn--primary" id="formSubmitBtn"><span id="formSubmitLabel">Envoyer</span><span class="btn__arrow">${icon("arrow-right")}</span></button>
-          <p class="form-note">Tes réponses sont transmises directement au club.</p>
+          <p class="form-note">Si tu as moins de 18 ans, demande d’abord l’accord d’un parent. N’écris rien de confidentiel.</p>
         </div>
       </form>
     </div>`
     : `<div class="club-empty">
       <span class="club-empty__icon">${icon("note-pencil")}</span>
-      <div><h2>Ce formulaire n’est pas ouvert pour le moment</h2><p>Reviens plus tard, ou écris à l’association.</p>
+      <div><h2>Ce formulaire n’est pas ouvert pour le moment</h2><p>Pour rejoindre le club dès maintenant, écris à l’association.</p>
       <div class="actions">${button(`${root}contact`, "Nous contacter")}${backLink(clubHome, "Retour au club")}</div></div>
     </div>`;
 

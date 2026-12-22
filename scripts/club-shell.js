@@ -73,7 +73,7 @@ function renderPage({ root, title, description, body, script = "" }) {
 <title>${t}</title>
 <meta name="description" content="${d}">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#0B2252">
+<meta name="theme-color" content="#272863">
 <link rel="icon" type="image/png" href="${root}assets/favicon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="${root}assets/favicon-16.png" sizes="16x16">
 <link rel="icon" type="image/png" href="${root}assets/favicon-192.png" sizes="192x192">
@@ -83,15 +83,15 @@ function renderPage({ root, title, description, body, script = "" }) {
 <meta property="og:site_name" content="Association YOUTH CLUBs">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
-<meta property="og:image" content="${root}assets/og-image.jpg">
+<meta property="og:image" content="https://associationyouthclubs.org/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${t}">
 <meta name="twitter:description" content="${d}">
-<meta name="twitter:image" content="${root}assets/og-image.jpg">
-<script>(function(){var d=document.documentElement;d.classList.add('js');})();</script>
+<meta name="twitter:image" content="https://associationyouthclubs.org/assets/og-image.jpg">
+<script>(function(){var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!window.__ayc)d.classList.remove('js')},8000);})();</script>
 <link rel="preload" href="${root}assets/fonts/site/RedHatDisplay-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${root}assets/fonts/site/Outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${fromRoot(shell.css, root)}
