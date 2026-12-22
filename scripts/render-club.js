@@ -447,9 +447,4 @@ function renderSchoolCard(club) {
       </a>`;
 }
 
-// The wall of names on the home page.
-function renderClubName(club) {
-  return `      <li><a href="clubs/${escapeHtml(club.slug)}/">${escapeHtml(club.name)}</a> <span>${escapeHtml(club.city)}</span></li>`;
-}
-
-module.exports = { renderClubName, renderClubPage, renderSchoolCard, renderFormPage };
+module.exports = { renderClubPage, renderSchoolCard, renderFormPage };

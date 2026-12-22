@@ -8,7 +8,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { renderClubName, renderClubPage, renderSchoolCard, renderFormPage } = require("./render-club");
+const { renderClubPage, renderSchoolCard, renderFormPage } = require("./render-club");
 
 const CLUBS_DIR = path.join(__dirname, "..", "data", "clubs");
 const OUTPUT_DIR = path.join(__dirname, "..", "public", "clubs");
@@ -94,19 +94,8 @@ function main() {
 
   updateRejoindrePage(liveClubs);
   updateSitemap(liveClubs);
-  updateHomeNames(liveClubs);
 
   console.log(`\nDone. ${built} club page(s) built, ${skipped} skipped (draft or invalid).`);
-}
-
-// Writes the club names on the home page, between the two CLUB_NAMES markers.
-function updateHomeNames(liveClubs) {
-  const file = path.join(__dirname, "..", "public", "index.html");
-  const html = fs.readFileSync(file, "utf8");
-  const names = [...liveClubs]
-    .sort((a, b) => (a.city || "").localeCompare(b.city || "", "fr") || (a.name || "").localeCompare(b.name || "", "fr"))
-    .map(renderClubName).join("\n");
-  fs.writeFileSync(file, html.replace(/(<!-- CLUB_NAMES_START -->)[\s\S]*?(<!-- CLUB_NAMES_END -->)/, (_, a, b) => `${a}\n${names}\n${b}`), "utf8");
 }
 
 // Lists every live club in the sitemap, between the two CLUBS markers.

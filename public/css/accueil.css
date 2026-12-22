@@ -137,7 +137,6 @@
 }
 
 /* ---------- repères, juste sous la photo ---------- */
-.ph-proof{padding:clamp(32px,4vw,52px) 0;background:var(--bg);border-bottom:1px solid var(--line)}
 
 /* ---------- repères : quatre chiffres, séparés par un filet ---------- */
 .sp__awards{display:flex;justify-content:center;margin:0;padding:0;list-style:none}
@@ -239,20 +238,6 @@
 #main{--sheet-r:clamp(24px,3.6vw,56px)}
 .story{z-index:0}
 .story,.story.has-3d{padding-bottom:min(calc(var(--sheet-r) + clamp(16px,3vh,32px)),11vh)}  /* ≤ la marge de 12vh après le dernier arrêt */
-/* Héros → « en bref » : l'horizon. D'après « Hero » (beratberkayg, 21st.dev) :
-   la section suivante monte dans le héros comme le bord d'une planète, une
-   ellipse beaucoup plus large que l'écran, bordée d'une lueur bleu clair sur le
-   bleu nuit. L'ellipse (::before) mesure 220 % de large ; sa hauteur est réglée
-   pour que les bords de l'écran tombent exactement de --bow sous le sommet.
-   clip-path coupe les côtés et le bas, mais laisse déborder la lueur vers le haut. */
-#main{--bow:clamp(44px,6vw,96px);--horizon-glow:90px}
-.ph{padding-bottom:calc(clamp(28px,3.5vw,44px) + var(--bow))}
-.ph-proof{position:relative;z-index:1;margin-top:calc(-1 * var(--bow));padding-top:calc(clamp(32px,4vw,52px) + var(--bow) * .6);
-  background:transparent;border-bottom:0;overflow-x:clip;
-  clip-path:inset(calc(-1 * var(--horizon-glow)) 0 0 0)}
-.ph-proof::before{content:"";position:absolute;z-index:-1;top:0;left:-60%;width:220%;height:calc(var(--bow) * 18.4);
-  border-radius:50%;background:var(--bg);
-  box-shadow:0 -1px 0 1px rgba(168,203,247,.5)}
 .h-axes,.h-values{position:relative;z-index:1;margin-top:calc(-1 * var(--sheet-r));border-radius:var(--sheet-r) var(--sheet-r) 0 0;
   box-shadow:0 -18px 40px -30px rgba(39,40,99,.2)}
 /* Pas de coupure de couleur : chaque feuille commence dans la teinte de la
@@ -299,15 +284,6 @@
 /* ==========================================================================
    L'affiche (décembre 2026) : sections de l'accueil sous le héros
    ========================================================================== */
-.ph-proof.mur{border-bottom:0;padding-bottom:var(--section-y)}
-.mur h2{font-size:clamp(1.3rem,1.1rem + .8vw,1.7rem)}
-.mur__noms{display:flex;flex-wrap:wrap;gap:4px clamp(20px,3vw,44px);margin:20px 0 0;padding:0;list-style:none}
-.mur__noms li{display:inline-flex;align-items:baseline;gap:10px}
-.mur__noms a{color:var(--ink);font:800 clamp(1.75rem,.7rem + 3.5vw,3.9rem)/1.16 var(--font-display);letter-spacing:-.04em;text-decoration:none}
-.mur__noms a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.12em}
-.mur__noms span{color:var(--ink-2);font-size:1rem}
-.mur__note{max-width:38rem;margin-top:32px;color:var(--ink-2);font-size:1.1rem;line-height:1.55}
-.mur__note a{color:var(--ink);font-weight:600;text-underline-offset:4px}
 
 /* les cinq axes : une rangée de portes cloutées */
 .portes{padding-block:var(--section-y)}

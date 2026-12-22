@@ -422,7 +422,7 @@ html:not(.js) .axis-draw{stroke-dashoffset:0}
 .story.has-3d .story__sticky{grid-template-rows:auto auto;align-content:safe center;row-gap:clamp(12px,2.6vh,32px);padding-bottom:clamp(10px,2.4vh,28px)}  /* le rail a sa propre rangée, sous le texte : il ne le recouvre jamais */
 .story__rail{position:relative;z-index:4;width:min(100% - 2 * var(--pad),var(--maxw));margin:0 auto;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,22px)}
 .story:not(.has-3d) .story__rail{display:none}
-.story__rail button{position:relative;display:block;width:100%;padding:14px 0 8px;border:0;background:none;text-align:left;font-family:var(--font-display);font-size:.9rem;font-weight:600;color:var(--ink-3);cursor:pointer;transition:color .4s var(--ease-out)}
+.story__rail button{position:relative;display:block;width:100%;padding:14px 0 8px;border:0;background:none;text-align:left;font-family:var(--font-display);font-size:.9rem;font-weight:600;color:var(--ink-2);cursor:pointer;transition:color .4s var(--ease-out)}
 .story__rail button::before,.story__rail button::after{content:"";position:absolute;left:0;top:0;height:2px;border-radius:2px}
 .story__rail button::before{right:0;background:var(--line)}
 .story__rail button::after{width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease-out)}
