@@ -103,36 +103,16 @@
 
 
 
-/* onglets des axes */
-.ph__axes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,20px)}
-.ph__ax{--c:#F08A55;position:relative;display:flex;align-items:baseline;gap:10px;min-height:52px;padding:14px 0 0;border:0;background:none;color:rgba(255,255,255,.88);
-  font-family:var(--font-display);font-weight:500;font-size:1rem;text-align:left;cursor:pointer;transition:color .3s}
-.ph__ax:nth-child(2){--c:#FF8F9C}
-.ph__ax:nth-child(3){--c:#5FD08E}
-.ph__ax:nth-child(4){--c:#A8CBF7}
-.ph__ax:nth-child(5){--c:#F7A420}
-/* le rail, et le trait qui s'y remplit pendant l'axe en cours */
-.ph__ax::before,.ph__ax::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px}
-.ph__ax::before{background:rgba(255,255,255,.22)}
-.ph__ax::after{background:var(--c);transform:scaleX(0);transform-origin:0 50%}
-.ph__ax:hover{color:#fff}
-.ph__ax.is-on{color:#fff;cursor:default}
-.ph__ax.is-on::after{transform:none}
-.ph.is-timing .ph__ax.is-on::after{animation:ph-fill var(--step) linear both}
-.ph.is-held .ph__ax.is-on::after{animation-play-state:paused}
-.ph__ax:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:4px}
-@keyframes ph-fill{from{transform:scaleX(0)}to{transform:none}}
 
 /* ---------- entrée ---------- */
 @media (prefers-reduced-motion:no-preference){
   .ph__lede{animation:sp-in .4s var(--ease-out) .16s both}
   .ph__actions{animation:sp-in .4s var(--ease-out) .24s both}
-  .ph__axes{animation:sp-in .45s var(--ease-out) .36s both}
   .ph__shots{animation:ph-photo 1.1s cubic-bezier(.16,1,.3,1) both}
 }
 @keyframes ph-photo{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .ph__shot,.ph__shot img,.ph__ax{transition:none}
+  .ph__shot,.ph__shot img{transition:none}
   .ph__shot img{transform:none}
 }
 
@@ -161,19 +141,12 @@
   .ph__shot:nth-child(4){--fx:45%}
   .ph__shot:nth-child(5){--fx:84%}
   .ph::before{background:linear-gradient(180deg,rgba(39,40,99,.55) 0%,rgba(39,40,99,0) 14%,rgba(39,40,99,0) 24%,rgba(39,40,99,.78) 38%,#272863 56%)}
-  .ph__axes{grid-template-columns:repeat(5,auto);justify-content:start;gap:8px 22px;padding-right:72px}
 }
 @media (max-width:575px){
   .ph{min-height:min(100svh,820px)}
   .ph__actions{flex-direction:column;align-items:stretch;gap:8px}
   .ph__actions .xb{width:100%}
   .ph__actions .xl{justify-content:center}
-  .ph__axes{display:flex;flex-wrap:nowrap;gap:6px;overflow:visible;padding-right:64px}
-  .ph__ax{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;font-size:0}
-  .ph__ax span{position:absolute;left:0;top:12px;font-size:.95rem;white-space:nowrap;opacity:0}
-  .ph__ax:nth-child(n+4) span{left:auto;right:0}
-  .ph__ax.is-on span{opacity:1}
-  .ph__pause{flex:0 0 44px}
   .sp__awards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 8px;width:100%}
   .sp-award{padding:0 24px}
   .sp-award > svg{width:16px;height:64px;top:4px}
@@ -188,17 +161,6 @@
 
 /* ---------- pause de la rotation (tout ce qui bouge seul doit pouvoir s'arrêter) ----------
    Deux barres qui pivotent en triangle, et retour. */
-.ph__pause{order:-1;align-self:end;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);
-  background:rgba(7,20,52,.35);color:#fff;cursor:pointer;transition:border-color .25s,background-color .25s,transform .2s var(--ease-out)}
-.ph__pause:hover{border-color:#fff;background:rgba(255,255,255,.14)}
-.ph__pause:active{transform:scale(.9)}
-.ph__pause:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.ph__pause svg{width:16px;height:16px;fill:currentColor;overflow:visible}
-.ph__pz,.ph__pl{transform-box:fill-box;transform-origin:center;transition:opacity .2s,transform .35s var(--ease-out)}
-.ph__pl{opacity:0;transform:scale(.4) rotate(-90deg)}
-.ph__pause[aria-pressed="true"] .ph__pz{opacity:0;transform:scale(.4) rotate(90deg)}
-.ph__pause[aria-pressed="true"] .ph__pl{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.ph__pause{display:none}}
 
 /* ---------- trois chemins, un par public (élève, école sans club, partenaire) ---------- */
 .h-rows{padding-top:clamp(56px,7vw,112px)}
@@ -252,11 +214,10 @@
 .vue__fond i:nth-child(2){--b:rgba(57,118,187,.12);--d:12s;--x:-24vw;--y:-8vw;right:-16vw;bottom:-14vw}
 .vue__fond i:nth-child(3){--b:rgba(58,184,234,.18);--d:15s;--x:14vw;--y:-14vw;left:26vw;top:34%}
 @keyframes vue-derive{to{transform:translate(var(--x),var(--y)) scale(1.2)}}
-.ph.is-held ~ .vue i{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.vue__fond i{animation:none}}
 /* la vision comme dans la charte (p. 7 et 35) : chaque idée porte la couleur de
    son axe ; à côté, le « يوث » calligraphié de la page 46 */
-.vue__youth{position:absolute;z-index:-1;right:max(-60px,calc((100vw - var(--maxw)) / 2 - 90px));bottom:-40px;width:min(37vw,560px);height:auto;fill:#3AB8EA}
+.vue__youth{position:absolute;z-index:-1;right:max(-60px,calc((100vw - var(--maxw)) / 2 - 90px));bottom:-40px;width:min(37vw,560px);height:auto;fill:#3AB8EA;opacity:.2}
 .vue h2{display:inline-block;padding-bottom:.25em;border-bottom:4px solid #3976BB;font-weight:800;font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);line-height:1.1}
 .vue__texte{max-width:min(15.5em,64vw);margin-top:.7em;color:var(--ink);font:700 clamp(1.75rem,1rem + 2.5vw,3.3rem)/1.3 var(--font-display);letter-spacing:-.03em}
 .mot{font-weight:800;color:var(--c)}
@@ -304,35 +265,42 @@
   }
 }
 /* noms d'axes lisibles même sur une zone claire de la photo */
-.ph__ax{color:#fff;text-shadow:0 1px 2px rgba(39,40,99,.9),0 0 10px rgba(39,40,99,.85)}
 
 /* ==========================================================================
    L'affiche (décembre 2026) : sections de l'accueil sous le héros
    ========================================================================== */
 
-/* les cinq axes : une rangée de portes cloutées */
-.portes{padding-block:var(--section-y)}
-.portes__intro{max-width:34rem;margin-top:16px;color:var(--ink-2);font-size:1.15rem;line-height:1.55}
-.portes__rang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:clamp(32px,4vw,56px) 0 0;padding:0;list-style:none}
-.portes__rang li{display:grid}
-.porte{position:relative;display:flex;flex-direction:column;min-height:480px;padding:72px 24px 32px;border-radius:999px 999px 0 0;background:var(--c);color:var(--t);text-decoration:none}
-/* les clous : une bordure en pointillés qui suit l'arche */
-.porte::before{content:"";position:absolute;inset:10px;border:5px dotted currentColor;border-bottom:0;border-radius:999px 999px 0 0;opacity:.42;pointer-events:none}
-.porte svg{width:92px;height:92px;margin:0 auto auto}
-.porte .axis-fill{fill:currentColor;opacity:.18}
-.porte__trait{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.porte h3{margin-top:32px;color:inherit;font-weight:700;font-size:1.55rem;line-height:1.08}
-.porte p{margin-top:12px;font-size:1.02rem;line-height:1.45}
-.porte:hover::before,.porte:focus-visible::before{opacity:1}
-.porte:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-.porte--1{--c:var(--ax-o);--t:var(--ink)}.porte--2{--c:var(--ax-r);--t:#fff}.porte--3{--c:var(--ax-v);--t:#fff}.porte--4{--c:var(--ax-b);--t:#fff}.porte--5{--c:var(--ax-j);--t:var(--ink)}
-@media (max-width:1080px){
-  .portes__rang{grid-template-columns:minmax(0,1fr);gap:8px}
-  .porte{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:20px;align-items:center;min-height:0;padding:28px 32px 28px 40px;border-radius:999px 0 0 999px}
-  .porte::before{inset:8px;border:4px dotted currentColor;border-right:0;border-radius:999px 0 0 999px}
-  .porte svg{grid-row:1/3;width:72px;height:72px;margin:0}
-  .porte h3{margin:0;align-self:end}.porte p{margin-top:6px;align-self:start}
+/* les cinq axes : cinq panneaux aux couleurs et logos de la charte (p. 39 et 48-49) ;
+   celui qu'on désigne s'ouvre (d'après « Expanding Cards », vaib215, 21st.dev) */
+.axes5{padding-block:var(--section-y)}
+.axes5__intro{max-width:34rem;margin-top:16px;color:var(--ink-2);font-size:1.15rem;line-height:1.55}
+.axes5__rang{display:flex;gap:8px;height:480px;margin:clamp(32px,4vw,56px) 0 0;padding:0;list-style:none}
+.axe{flex:1 1 0;min-width:0;transition:flex-grow .55s var(--ease-out)}
+.axe.is-on{flex-grow:2.7}
+.axe a{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100%;padding:28px 20px;overflow:hidden;border-radius:20px;background:var(--c);color:var(--t);text-decoration:none}
+.axe a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.axe svg{fill:currentColor}
+.axe__logo{flex:none;width:84px;height:84px;margin-bottom:auto;transform-origin:0 0;transition:transform .55s var(--ease-out)}
+.axe.is-on .axe__logo{transform:scale(1.5)}
+.axe__fond{position:absolute;z-index:-1;right:-70px;bottom:-60px;width:380px;height:380px;opacity:0;transition:opacity .4s}
+.axe.is-on .axe__fond{opacity:.12}
+.axe h3{color:inherit;font-weight:800;font-size:clamp(1.12rem,.7rem + .75vw,1.45rem);line-height:1.1;letter-spacing:-.02em}
+.axe__texte{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s var(--ease-out),opacity .2s}
+.axe__texte p{width:19rem;min-height:0;overflow:hidden;font-size:1.1rem;line-height:1.45}
+.axe__texte p::before{content:"";display:block;height:12px}
+.axe.is-on .axe__texte{grid-template-rows:1fr;opacity:1;transition:grid-template-rows .45s var(--ease-out),opacity .35s .2s}
+.axe--1{--c:#ED6930;--t:var(--ink)}.axe--2{--c:#C31F33;--t:#fff}.axe--3{--c:#0B7F2F;--t:#fff}.axe--4{--c:#1B496A;--t:#fff}.axe--5{--c:#F7A420;--t:var(--ink)}
+@media (max-width:1000px){
+  .axes5__rang{flex-direction:column;height:auto}
+  .axe,.axe.is-on{flex:none}
+  .axe a{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:20px;align-content:center;min-height:148px;padding:24px 20px}
+  .axe__logo,.axe.is-on .axe__logo{grid-row:1/3;align-self:center;width:72px;height:72px;margin:0;transform:none}
+  .axe__fond,.axe.is-on .axe__fond{right:-40px;bottom:-60px;width:220px;height:220px;opacity:.1}
+  .axe h3{align-self:end;font-size:1.4rem}
+  .axe__texte,.axe.is-on .axe__texte{grid-template-rows:1fr;opacity:1}
+  .axe__texte p{width:auto;font-size:1.05rem}.axe__texte p::before{height:6px}
 }
+@media (prefers-reduced-motion:reduce){.axe,.axe *{transition:none!important}}
 
 .story{background:#E6EEF8}
 .story__sticky{animation:none!important}

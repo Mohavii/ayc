@@ -1,10 +1,6 @@
 /* Association YOUTH CLUBs | Accueil : héros photo
-   Le mot du titre roule d'un axe à l'autre (leur scolarité, leur éducation…),
-   la photo et les onglets des axes suivent. Les onglets sont des boutons : le
-   visiteur peut choisir un axe lui-même. La rotation s'arrête quand la souris
-   est sur les onglets ou qu'un onglet a le focus, hors écran, onglet caché ;
-   avec « mouvement réduit », elle ne démarre pas (les onglets marchent
-   toujours, sans animation). */
+   Le mot du titre roule d'un axe à l'autre (leur scolarité, leur éducation…)
+   et la photo suit. Rien ne bouge avec « mouvement réduit ». */
 (function () {
   'use strict';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,7 +28,6 @@
     rot.classList.add('is-ready');
 
     var shots = door ? door.querySelectorAll('.ph__shot') : [];
-    var ticks = door ? door.querySelectorAll('.ph__ax') : [];
     var cur = 0, outTimer = 0;
 
     /* Les photos 2 à 5 n'ont qu'un data-src : elles ne concurrencent pas la
@@ -61,59 +56,40 @@
       if (!door) return;
       door.setAttribute('data-ax', i);
       Array.prototype.forEach.call(shots, function (s, k) { s.classList.toggle('is-on', k === i); });
-      Array.prototype.forEach.call(ticks, function (t, k) {
-        t.classList.toggle('is-on', k === i);
-        t.setAttribute('aria-pressed', String(k === i));
-      });
     };
 
-    /* rotation : un axe toutes les 3 s ; le trait sous l'onglet en cours se
-       remplit pendant ce temps (CSS, .is-timing). En pause quand la souris est
-       sur les onglets ou qu'un onglet a le focus, hors écran, onglet caché. */
-    /* AUTO : rotation automatique, coupée (unslop) ; le visiteur choisit l'axe */
-    var AUTO = false, STEP = 3000, timer = 0, heroOn = true, held = false, paused = false;
-    var plan = function () {
-      clearTimeout(timer);
-      if (!AUTO || reduce || !door) return;
-      if (paused) { door.classList.remove('is-timing'); return; }
-      /* relance le remplissage du trait depuis zéro */
-      door.classList.remove('is-timing'); void door.offsetWidth; door.classList.add('is-timing');
-      timer = setTimeout(function () {
-        if (!heroOn || held || document.hidden) { timer = setTimeout(function wait() {
-          if (!heroOn || held || document.hidden) { timer = setTimeout(wait, 400); return; }
-          show((cur + 1) % spans.length); plan();
-        }, 400); return; }
-        show((cur + 1) % spans.length); plan();
-      }, STEP);
-    };
+    /* rotation : un mot toutes les 3 s, la photo suit. En attente quand la souris
+       est sur le titre, hors écran ou onglet caché ; jamais en mouvement réduit. */
+    var STEP = 3000, heroOn = true, held = false;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) { heroOn = e[0].isIntersecting; }).observe(rot);
     }
-    if (!reduce) setTimeout(plan, 600);
+    var title = rot.closest('h1') || rot;
+    title.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') held = true; });
+    title.addEventListener('pointerleave', function () { held = false; });
+    if (!reduce) setInterval(function () {
+      if (heroOn && !held && !document.hidden) show((cur + 1) % spans.length);
+    }, STEP);
+  }
 
-    var tabs = door && door.querySelector('.ph__axes');
-    if (tabs) {
-      var hold = function (on) { held = on; door.classList.toggle('is-held', on); if (!on) plan(); };
-      tabs.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold(true); });
-      tabs.addEventListener('pointerleave', function () { if (held) hold(false); });
-      tabs.addEventListener('focusin', function () { hold(true); });
-      tabs.addEventListener('focusout', function (e) { if (!tabs.contains(e.relatedTarget)) hold(false); });
-      Array.prototype.forEach.call(ticks, function (t, k) {
-        t.addEventListener('click', function () { show(k); if (!held) plan(); });
+  /* ---------- les cinq axes : le panneau désigné s'ouvre ----------
+     souris et clavier : au survol et au focus. Au doigt, sur grand écran, un
+     premier appui ouvre le panneau, le suivant suit le lien. */
+  var axes = document.querySelector('[data-axes]');
+  if (axes) {
+    var wide = matchMedia('(min-width: 1001px)'), wasOn = true;
+    var open = function (li) {
+      Array.prototype.forEach.call(axes.children, function (o) { o.classList.toggle('is-on', o === li); });
+    };
+    Array.prototype.forEach.call(axes.children, function (li) {
+      li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(li); });
+      li.addEventListener('pointerdown', function (e) { wasOn = e.pointerType === 'mouse' || li.classList.contains('is-on'); });
+      li.addEventListener('focusin', function () { open(li); });
+      li.addEventListener('click', function (e) {
+        if (wide.matches && !wasOn) { e.preventDefault(); open(li); }
+        wasOn = true;
       });
-    }
-
-    /* bouton pause : arrête la rotation pour de bon, jusqu'au prochain clic */
-    var pauseBtn = door && door.querySelector('[data-ph-pause]');
-    if (pauseBtn) {
-      pauseBtn.addEventListener('click', function () {
-        paused = !paused;
-        pauseBtn.setAttribute('aria-pressed', String(paused));
-        door.classList.toggle('is-paused', paused);
-        if (paused) { clearTimeout(timer); door.classList.remove('is-timing'); }
-        else plan();
-      });
-    }
+    });
   }
 
   /* ---------- apparitions déclenchées plus tôt ----------
