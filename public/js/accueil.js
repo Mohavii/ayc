@@ -125,47 +125,8 @@
         if (e.isIntersecting) { e.target.classList.add('is-in'); early.unobserve(e.target); }
       });
     }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
-    Array.prototype.forEach.call(document.querySelectorAll('main [data-reveal], main [data-stagger], main [data-words], main .t-item'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-reveal], main [data-stagger], main .t-item'), function (el) {
       early.observe(el);
     });
-  }
-
-
-  /* ---------- repères entre lauriers ----------
-     Quand la rangée entre à l'écran : les blocs montent, les lauriers se
-     tracent (CSS, .is-in) et chaque chiffre compte jusqu'à sa valeur
-     (d'après « Count Up », 21st.dev). Le vrai chiffre reste lisible par les
-     lecteurs d'écran (span.sr-only) ; le compteur est aria-hidden. */
-  var awardRow = document.querySelector('[data-sp-awards]');
-  if (awardRow) {
-    var counters = Array.prototype.map.call(awardRow.querySelectorAll('[data-sp-count]'), function (el, i) {
-      var m = /^(\d+)(.*)$/.exec(el.textContent.trim());
-      if (!m) return null;
-      var to = +m[1];
-      return { el: el, to: to, from: to >= 1000 ? to - 25 : 0, suffix: m[2], delay: 60 + i * 45 };
-    }).filter(Boolean);
-    var ease = function (t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); };
-    var run = function (c) {
-      var t0 = null, dur = 700;
-      var step = function (now) {
-        if (t0 === null) t0 = now;
-        var t = Math.min(1, (now - t0) / dur);
-        c.el.textContent = Math.round(c.from + (c.to - c.from) * ease(t)) + c.suffix;
-        if (t < 1) requestAnimationFrame(step);
-      };
-      setTimeout(function () { requestAnimationFrame(step); }, c.delay);
-    };
-    if (reduce || !('IntersectionObserver' in window)) {
-      awardRow.classList.add('is-in');
-    } else {
-      counters.forEach(function (c) { c.el.textContent = c.from + c.suffix; });
-      var aio = new IntersectionObserver(function (es) {
-        if (!es[0].isIntersecting) return;
-        awardRow.classList.add('is-in');
-        counters.forEach(run);
-        aio.disconnect();
-      }, { threshold: 0.4 });
-      aio.observe(awardRow);
-    }
   }
 })();

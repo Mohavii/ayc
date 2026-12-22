@@ -50,7 +50,7 @@
   /* ---------------------------------------------------------------
      Apparitions au défilement
      --------------------------------------------------------------- */
-  var revealEls = document.querySelectorAll('[data-reveal], [data-stagger], [data-words], .t-item');
+  var revealEls = document.querySelectorAll('[data-reveal], [data-stagger], .t-item');
   Array.prototype.forEach.call(document.querySelectorAll('[data-stagger]'), function (group) {
     Array.prototype.forEach.call(group.children, function (child, i) { child.style.setProperty('--i', i); });
   });
@@ -154,7 +154,8 @@
     /* ---- la traversée ----
        Un seul décor 3D (js/strategie-3d.js) : le défilement avance la caméra. Elle passe la porte,
        puis s'arrête devant chaque sous-axe, dont la ligne s'allume dans le panneau.
-       Sans WebGL, sur petit écran ou en mouvement réduit : la page normale, une porte par axe. */
+       Sur téléphone, la même traversée avec une fiche en bas et un rendu plus léger.
+       Sans WebGL, sur écran bas, en mouvement réduit ou en économie de données (téléphone) : la page normale, une porte par axe. */
     var STEP = 2.6;    /* hauteurs d'écran par axe */
     var READ = 0.52;   /* moment d'un axe où le texte est posé */
     var walk = null, walking = false, near = false, frame = 0, engine = null, broken = false, loading = false;
@@ -162,6 +163,7 @@
     var span = function (t, a, b) { return clamp01((t - a) / (b - a)); };
     var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
 
+    var phone = window.matchMedia('(max-width:900px)');
     var gpu = null;
     var hasGPU = function () {
       if (gpu !== null) return gpu;
@@ -183,7 +185,7 @@
       });
       pin.appendChild(nav);
       canvas.addEventListener('webglcontextlost', function () { fail(); });
-      return { canvas: canvas, nav: nav, links: links, rows: axcItems.map(function (it) { return Array.prototype.slice.call(it.querySelectorAll('.axc__sub > div')); }) };
+      return { canvas: canvas, nav: nav, links: links, intros: axcItems.map(function (it) { return it.querySelector('.axc__p'); }), rows: axcItems.map(function (it) { return Array.prototype.slice.call(it.querySelectorAll('.axc__sub > div')); }) };
     };
     /* le décor ne vient pas : on garde l'axe qu'on lisait et on repasse à la page normale */
     var fail = function () {
@@ -198,8 +200,8 @@
     var loadEngine = function () {
       if (loading || broken || !walking) return;
       loading = true;
-      script('js/vendor/three.min.js', function () { script('js/strategie-3d.js?v=1', function () {
-        try { engine = window.AYCWalk3D.create({ canvas: walk.canvas }); } catch (e) { fail(); return; }
+      script('js/vendor/three.min.js', function () { script('js/strategie-3d.js?v=2', function () {
+        try { engine = window.AYCWalk3D.create({ canvas: walk.canvas, low: phone.matches }); } catch (e) { fail(); return; }
         fit();
         /* un premier rendu de chaque monde avant d'y arriver : pas d'à-coup à la porte */
         var warm = [0.3, 1.3, 2.3, 3.3, 4.3];
@@ -212,7 +214,12 @@
     };
 
     var ratio = Math.min(window.devicePixelRatio || 1, 1.5), wide = 0, high = 0, time = 0, last = 0, slow = 0, shown = null;
-    var fit = function () { wide = pin.clientWidth; high = pin.clientHeight; if (engine) engine.size(wide, high, ratio); };
+    var fitted = '';
+    var fit = function () {
+      wide = pin.clientWidth; high = pin.clientHeight;
+      var key = wide + 'x' + high + '@' + ratio;   /* la barre d'adresse déclenche « resize » sans rien changer ici */
+      if (engine && key !== fitted) { fitted = key; engine.size(wide, high, ratio); }
+    };
     var progress = function () { return -grid.getBoundingClientRect().top / (pin.clientHeight * STEP); };
 
     var draw = function (now) {
@@ -220,25 +227,29 @@
       if (!walking) return;
       var p = progress(), dt = last ? now - last : 16; last = now;
       /* machine lente : on baisse la finesse de l'image plutôt que la fluidité */
-      if (walk.warm && dt < 200) { slow = slow * 0.95 + dt * 0.05; if (slow > 26 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.8); slow = 16; fit(); } }
+      if (walk.warm && dt < 200) { slow = slow * 0.95 + dt * 0.05; if (slow > 26 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.8); slow = 16; fit(); } else if (slow > 34 && engine) { engine.noShadow(); slow = 16; } }
       if (!paused) time = (time + Math.min(dt, 60) / 1000) % 6;
       var q = Math.max(0, Math.min(5, p));
       if (shown === null || Math.abs(q - shown) > 0.8) shown = q; else shown += (q - shown) * (1 - Math.exp(-dt / 90));
       if (Math.abs(q - shown) < 0.0004) shown = q;
-      var cur = Math.min(4, Math.floor(shown)), shift = 0;
+      var cur = Math.min(4, Math.floor(shown)), shift = 0, lift = 0, small = phone.matches;
       axcItems.forEach(function (it, i) {
-        var t = shown - i, inn = easeOut(span(t, 0.36, 0.5)), out = i === 4 ? 0 : span(t, 1, 1.09), on = inn > 0 && out < 1;
+        var t = shown - i, inn = easeOut(small ? span(t, 0.28, 0.4) : span(t, 0.36, 0.5)), out = i === 4 ? 0 : span(t, 1, 1.09), on = inn > 0 && out < 1;
         it.style.visibility = on ? 'visible' : 'hidden';
         if (!on) return;
-        it.style.transform = 'translateY(' + ((1 - inn) - out * out) * high + 'px)';
-        shift = Math.max(shift, Math.min(inn, 1 - out) * (it.offsetLeft + it.offsetWidth) / 2);
-        var beat = engine ? engine.beatAt(i, Math.min(t, 1)) : -1;
+        /* la fiche du téléphone repart par le bas ; le décor se centre dans la place qui reste */
+        it.style.transform = 'translateY(' + (small ? 1 - inn + out * out : 1 - inn - out * out) * high + 'px)';
+        if (small) lift = Math.max(lift, Math.min(inn, 1 - out) * (it.offsetHeight - 60) / 2);
+        else shift = Math.max(shift, Math.min(inn, 1 - out) * (it.offsetLeft + it.offsetWidth) / 2);
+        var beat = engine && !(small && t < 0.54) ? engine.beatAt(i, Math.min(t, 1)) : -1;   /* téléphone : le temps de lire l'axe d'abord */
         walk.rows[i].forEach(function (r, k) { r.classList.toggle('is-now', k === beat); });
+        walk.intros[i].classList.toggle('is-now', beat < 0);
       });
       walk.links.forEach(function (a, i) {
         if (i === cur && p > -0.2) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
-      if (engine && walk.warm) { engine.render(shown, time, shift, 0); walk.canvas.classList.add('is-ready'); }
+      root.classList.toggle('in-walk', p > -0.12 && p < 5.12);
+      if (engine && walk.warm) { engine.render(shown, time, shift, -lift); walk.canvas.classList.add('is-ready'); }
       if (near && !document.hidden && (!paused || shown !== q)) frame = requestAnimationFrame(draw); else last = 0;
     };
     var ask = function () { if (walking && near && !frame) frame = requestAnimationFrame(draw); };
@@ -248,16 +259,18 @@
     };
 
     var setMode = function () {
-      var ok = !broken && !reduceMotion && hasIO && window.matchMedia('(min-width:901px) and (min-height:560px)').matches && hasGPU();
+      var ok = !broken && !reduceMotion && hasIO && (phone.matches
+        ? window.matchMedia('(orientation:portrait) and (min-height:480px)').matches && !saver && !(navigator.deviceMemory < 3)
+        : window.matchMedia('(min-height:560px)').matches) && hasGPU();
       if (ok) {
         if (!walk) walk = buildWalk();
         axc.classList.add('is-walk');
-        axc.style.setProperty('--len', 5 * STEP * 100 + 'svh');
+        axc.style.setProperty('--len', 5 * STEP * 100 + 'lvh');
         /* texte agrandi : si un panneau déborde, on garde la page normale */
         ok = axcItems.every(function (it) { return it.offsetHeight < parseFloat(getComputedStyle(it).maxHeight) - 1; });
       }
       if (!ok) {
-        axc.classList.remove('is-walk');
+        axc.classList.remove('is-walk'); root.classList.remove('in-walk');
         axcItems.forEach(function (it) { it.style.transform = it.style.visibility = ''; });
       }
       walking = ok;

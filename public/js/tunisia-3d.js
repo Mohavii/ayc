@@ -50,10 +50,10 @@
       var cs = getComputedStyle(document.documentElement);
       var g = function (n, f) { return (cs.getPropertyValue(n) || '').trim() || f; };
       P.soft = new THREE.Color(g('--accent-soft', '#DCE8F7'));
-      P.accent = new THREE.Color(g('--accent', '#245DAB'));
-      P.ink = new THREE.Color(g('--ink', '#0D1A3F'));
+      P.accent = new THREE.Color(g('--accent', '#005D8C'));
+      P.ink = new THREE.Color(g('--ink', '#1B1C47'));
       P.bg = new THREE.Color(g('--bg', '#F6F8FC'));
-      P.deep = new THREE.Color('#0A1A47');
+      P.deep = new THREE.Color('#1B1C47');
     }
     readPalette();
     function mix(a, b, t) { return a.clone().lerp(b, t); }
@@ -92,7 +92,7 @@
     /* ombre portée douce sous la carte */
     var sc = document.createElement('canvas'); sc.width = sc.height = 256;
     var sx = sc.getContext('2d'), grad = sx.createRadialGradient(128, 128, 10, 128, 128, 128);
-    grad.addColorStop(0, 'rgba(11,34,82,.32)'); grad.addColorStop(0.7, 'rgba(11,34,82,.06)'); grad.addColorStop(1, 'rgba(11,34,82,0)');
+    grad.addColorStop(0, 'rgba(39,40,99,.32)'); grad.addColorStop(0.7, 'rgba(39,40,99,.06)'); grad.addColorStop(1, 'rgba(39,40,99,0)');
     sx.fillStyle = grad; sx.fillRect(0, 0, 256, 256);
     var shadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.2, H * 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.set(12, -2, 18);

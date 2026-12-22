@@ -50,7 +50,7 @@
     <div class="ayc-chat-panel" role="dialog" aria-label="Assistant AYC" aria-hidden="true" inert>
       <div class="ayc-chat-header">
         <span class="ayc-chat-header-title">Assistant AYC</span>
-        <span class="ayc-chat-header-sub">Pose une question sur l'association</span>
+        <span class="ayc-chat-header-sub">Réponses automatiques. N'écris rien de personnel.</span>
       </div>
       <div class="ayc-chat-messages" aria-live="polite"></div>
       <form class="ayc-chat-form">
