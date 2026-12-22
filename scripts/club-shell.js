@@ -61,7 +61,11 @@ function fromRoot(html, root) {
   return html.replace(/\b(href|src)="(?!https?:|mailto:|tel:|data:|#|\/)([^"]*)"/g, `$1="${root}$2"`);
 }
 
-function renderPage({ root, title, description, body, script = "" }) {
+const SITE_URL = "https://associationyouthclubs.org/";
+
+// `url` is the page's address from the site root ("clubs/lpm/"). `noindex` keeps
+// closed forms out of search results.
+function renderPage({ root, url, title, description, body, script = "", noindex = false }) {
   const shell = loadShell();
   const t = escapeHtml(title);
   const d = escapeHtml(description);
@@ -72,6 +76,8 @@ function renderPage({ root, title, description, body, script = "" }) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${t}</title>
 <meta name="description" content="${d}">
+${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${SITE_URL}${url}">
+<meta property="og:url" content="${SITE_URL}${url}">`}
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#272863">
 <link rel="icon" type="image/png" href="${root}assets/favicon-32.png" sizes="32x32">

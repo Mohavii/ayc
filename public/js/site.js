@@ -156,7 +156,7 @@
        puis s'arrête devant chaque sous-axe, dont la ligne s'allume dans le panneau.
        Sur téléphone, la même traversée avec une fiche en bas et un rendu plus léger.
        Sans WebGL, sur écran bas, en mouvement réduit ou en économie de données (téléphone) : la page normale, une porte par axe. */
-    var STEP = 2.6;    /* hauteurs d'écran par axe */
+    var STEP = 4;      /* hauteurs d'écran par axe */
     var READ = 0.52;   /* moment d'un axe où le texte est posé */
     var walk = null, walking = false, near = false, frame = 0, engine = null, broken = false, loading = false;
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -183,7 +183,17 @@
         var a = document.createElement('a'); a.href = '#' + it.id; a.style.setProperty('--c', 'var(--ax-' + (i + 1) + ')');
         a.setAttribute('aria-label', it.querySelector('h2').textContent); nav.appendChild(a); return a;
       });
-      pin.appendChild(nav);
+      /* la traversée est longue : toujours une sortie visible */
+      var skip = document.createElement('a'); skip.className = 'wk__skip'; skip.href = '#terrain'; skip.textContent = 'Passer';
+      skip.setAttribute('aria-label', 'Passer la traversée des cinq axes');
+      skip.addEventListener('click', function (e) {
+        var end = document.getElementById('cta-title'), host = document.getElementById('terrain');
+        if (!end || !host || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        window.scrollTo({ top: Math.min(host.getBoundingClientRect().top, end.getBoundingClientRect().top - 130) + window.scrollY, behavior: 'instant' });
+        end.focus({ preventScroll: true });
+      });
+      pin.appendChild(nav); pin.appendChild(skip);
       canvas.addEventListener('webglcontextlost', function () { fail(); });
       return { canvas: canvas, nav: nav, links: links, intros: axcItems.map(function (it) { return it.querySelector('.axc__p'); }), rows: axcItems.map(function (it) { return Array.prototype.slice.call(it.querySelectorAll('.axc__sub > div')); }) };
     };
@@ -230,7 +240,7 @@
       if (walk.warm && dt < 200) { slow = slow * 0.95 + dt * 0.05; if (slow > 26 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.8); slow = 16; fit(); } else if (slow > 34 && engine) { engine.noShadow(); slow = 16; } }
       if (!paused) time = (time + Math.min(dt, 60) / 1000) % 6;
       var q = Math.max(0, Math.min(5, p));
-      if (shown === null || Math.abs(q - shown) > 0.8) shown = q; else shown += (q - shown) * (1 - Math.exp(-dt / 90));
+      if (shown === null || Math.abs(q - shown) > 0.8) shown = q; else shown += (q - shown) * (1 - Math.exp(-dt / 140));
       if (Math.abs(q - shown) < 0.0004) shown = q;
       var cur = Math.min(4, Math.floor(shown)), shift = 0, lift = 0, small = phone.matches;
       axcItems.forEach(function (it, i) {
@@ -752,8 +762,18 @@
             leaders.innerHTML = svg;
           };
           var begin = function () {
+            var light = (navigator.connection || {}).saveData;
+            /* three.js (~600 Ko) n'arrive que quand la carte approche ; sans lui, carte 2D */
+            if (window.THREE || light || !window.AYCMap3D) return place();
+            var s = document.createElement('script');
+            s.src = 'js/vendor/three.min.js'; s.onload = s.onerror = place;
+            document.head.appendChild(s);
+          };
+          var place = function () {
             map.classList.add('is-in');
-            if (!start3D()) {
+            var ok3D = start3D();
+            window.requestAnimationFrame(function () { map.classList.add('is-placed'); });
+            if (!ok3D) {
               /* repli : carte 2D */
               layout2D();
               if ('ResizeObserver' in window) new ResizeObserver(layout2D).observe(box); else window.addEventListener('resize', layout2D);
@@ -766,7 +786,7 @@
           };
           if (resetBtn) resetBtn.addEventListener('click', function () { select(''); });
           if ('IntersectionObserver' in window && !reduceMotion) {
-            var mio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { mio.unobserve(map); begin(); } }); }, { threshold: 0.2 });
+            var mio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { mio.unobserve(map); begin(); } }); }, { rootMargin: '0px 0px 25% 0px' });
             mio.observe(map);
           } else { begin(); }
         }
@@ -931,52 +951,6 @@
 
   /* (grandes lignes : la photo reste à sa place, voir .bigrow__img) */
 
-
-  /* ---------------------------------------------------------------
-     Curseur compagnon (d'après « Cursor Follower », UI Layouts, 21st.dev)
-     Un anneau suit la souris avec un léger retard ; il grossit sur ce qui
-     se clique et devient une pastille avec un mot là où la page le demande
-     (data-cursor). Le curseur du système reste visible. Souris seulement,
-     jamais au tactile ni en mouvement réduit ; une seule boucle d'animation,
-     qui s'arrête dès que l'anneau a rejoint la souris.
-     --------------------------------------------------------------- */
-  if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var cur = document.createElement('div');
-    cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<div class="cur__r"><span class="cur__c"></span><span class="cur__t"></span></div>';
-    document.body.appendChild(cur);
-    var curR = cur.firstChild, curT = cur.querySelector('.cur__t');
-    var cmx = 0, cmy = 0, crx = 0, cry = 0, cRaf = 0, cOn = false;
-    var cLoop = function () {
-      crx += (cmx - crx) * 0.24; cry += (cmy - cry) * 0.24;
-      if (Math.abs(cmx - crx) < 0.15 && Math.abs(cmy - cry) < 0.15) { crx = cmx; cry = cmy; cRaf = 0; }
-      else cRaf = requestAnimationFrame(cLoop);
-      curR.style.transform = 'translate3d(' + crx.toFixed(1) + 'px,' + cry.toFixed(1) + 'px,0)';
-    };
-    window.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      cmx = e.clientX; cmy = e.clientY;
-      if (!cOn) { cOn = true; crx = cmx; cry = cmy; cur.classList.add('is-on'); }
-      if (!cRaf) cRaf = requestAnimationFrame(cLoop);
-    }, { passive: true });
-    var HOT = 'a[href], button, [role="tab"], label, summary, select';
-    var DARK = '.ph, .panel, .menu';
-    var NONE = 'input, textarea, select, [contenteditable="true"], iframe, canvas, .ayc-chat-root';
-    document.addEventListener('pointerover', function (e) {
-      if (e.pointerType !== 'mouse' || !e.target.closest) return;
-      var t = e.target, z = t.closest('[data-cursor]');
-      if (z) curT.textContent = z.getAttribute('data-cursor');
-      cur.classList.toggle('is-label', !!z);
-      cur.classList.toggle('is-hot', !z && !!t.closest(HOT));
-      cur.classList.toggle('is-dark', !!t.closest(DARK));
-      cur.classList.toggle('is-text', !!t.closest(NONE));
-    }, { passive: true });
-    var cHide = function () { cOn = false; cur.classList.remove('is-on'); };
-    document.documentElement.addEventListener('mouseleave', cHide);
-    window.addEventListener('blur', cHide);
-    window.addEventListener('pointerdown', function () { cur.classList.add('is-down'); }, { passive: true });
-    window.addEventListener('pointerup', function () { cur.classList.remove('is-down'); }, { passive: true });
-  }
 
   /* ---------------------------------------------------------------
      Retour en haut (d'après « Circular Scroll Progress », Skiper UI, 21st.dev)

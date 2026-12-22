@@ -17,6 +17,8 @@
 
   // Point this at your deployed bot's Vercel URL + /api/chat.
   // Matches the same pattern as the join-form widget in render-club.js.
+  // Links must work from any depth: resolve them from this script's own URL.
+  const SITE_ROOT = new URL(".", document.currentScript.src).href;
   const API_URL = "https://ayc-club-sites.vercel.app/api/chat";
 
   const STORAGE_KEY = "ayc_chat_history";
@@ -50,7 +52,7 @@
     <div class="ayc-chat-panel" role="dialog" aria-label="Assistant AYC" aria-hidden="true" inert>
       <div class="ayc-chat-header">
         <span class="ayc-chat-header-title">Assistant AYC</span>
-        <span class="ayc-chat-header-sub">Réponses automatiques. N'écris rien de personnel.</span>
+        <span class="ayc-chat-header-sub">Réponses automatiques, générées par Google Gemini. N’écris rien de personnel. <a href="${SITE_ROOT}confidentialite">En savoir plus</a></span>
       </div>
       <div class="ayc-chat-messages" aria-live="polite"></div>
       <form class="ayc-chat-form">
@@ -92,6 +94,22 @@
   toggleBtn.addEventListener("click", function () {
     isOpen ? closePanel() : openPanel();
   });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !isOpen) return;
+    closePanel();
+    toggleBtn.focus();
+  });
+
+  // On phones the round button sits on top of the text: tuck it away while
+  // reading down, bring it back as soon as the visitor scrolls up.
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", function () {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 12) return;
+    const atEnd = y + window.innerHeight > document.documentElement.scrollHeight - 80;
+    root.classList.toggle("is-tucked", y > lastY && y > 200 && !atEnd && !isOpen);
+    lastY = y;
+  }, { passive: true });
 
   // Safety net: the system prompt asks Gemini for plain text, but models
   // sometimes slip into Markdown anyway — strip the common symbols rather

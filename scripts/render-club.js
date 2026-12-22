@@ -17,7 +17,12 @@ function icon(name) {
 }
 
 function button(href, label, variant = "primary") {
-  return `<a class="btn btn--${variant}" href="${href}">${label}<span class="btn__arrow">${icon("arrow-right")}</span></a>`;
+  return `<a class="btn btn--${variant}" href="${href}">${label}</a>`;
+}
+
+// While a club has no open form, its button starts the right email directly.
+function joinMail(school) {
+  return `mailto:adhesion@youthclubs.tn?subject=${encodeURIComponent(`Rejoindre le YOUTH CLUB : ${school}`)}`;
 }
 
 function backLink(href, label) {
@@ -72,7 +77,7 @@ function renderEventCard(evt) {
     evt.location ? `<span>${escapeHtml(evt.location)}</span>` : "",
   ].join("");
   return `
-      <article class="event" data-reveal>
+      <article class="event">
         <div class="event__media">
           ${evt.image
             ? `<img src="${escapeHtml(evt.image)}" alt="" loading="lazy" decoding="async">`
@@ -90,7 +95,7 @@ function renderEventCard(evt) {
 
 function renderPartner(partner) {
   return `
-      <li class="club-partner" data-reveal>
+      <li class="club-partner">
         <span class="club-partner__logo">${partner.logo
           ? `<img src="${escapeHtml(partner.logo)}" alt="" loading="lazy" decoding="async">`
           : icon("handshake")}</span>
@@ -100,16 +105,7 @@ function renderPartner(partner) {
 
 function renderHistoryItem(item) {
   return `
-        <li data-reveal><span class="club-history__when">${escapeHtml(item.period)}</span><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.text)}</p></div></li>`;
-}
-
-// One of the two photo cards that close every page of the site.
-function renderPath({ href, photo, focus, who, title, go, delay }) {
-  return `
-      <a class="path" href="${href}" data-reveal${delay ? ` style="--d:${delay}"` : ""}>
-        <span class="path__media"><img src="${photo}" width="640" height="704" alt="" loading="lazy" decoding="async" style="--fp:${focus}"></span>
-        <span class="path__body"><small class="path__who">${who}</small><span class="path__t">${title}</span><span class="path__go">${go}<svg class="path__arw" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></span>
-      </a>`;
+        <li><span class="club-history__when">${escapeHtml(item.period)}</span><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.text)}</p></div></li>`;
 }
 
 // Adds "(terminé)" next to past dates. Done in the browser because the pages
@@ -150,7 +146,7 @@ function renderClubPage(club) {
 
   // Never a button towards an empty list or a closed form.
   const actions = [
-    joinOpen ? ["rejoindre/", "Rejoindre le club"] : [`${root}contact`, "Nous contacter"],
+    joinOpen ? ["rejoindre/", "Rejoindre le club"] : [joinMail(name), "Écrire pour rejoindre"],
     events.length && ["#evenements", "Voir les événements"],
   ].filter(Boolean).map(([href, label], i) => button(href, label, i ? "ghost" : "primary")).join("");
 
@@ -167,18 +163,18 @@ function renderClubPage(club) {
       ${backLink(`${root}rejoindre#ecoles`, "Tous les clubs")}
       ${club.logo ? `<img class="club-logo" src="${escapeHtml(club.logo)}" alt="">` : ""}
       ${animatedTitle(displayName)}
-      <p class="lede" data-reveal>Le club des élèves ${escapeHtml(ofSchool(name))}${club.city ? `, à ${escapeHtml(club.city)}` : ""}, membre du réseau de l’Association YOUTH CLUBs.</p>
-      ${facts.length ? `<dl class="club-facts" data-reveal>${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>` : ""}
-      <div class="actions" data-reveal>${actions}</div>
+      <p class="lede">Le club des élèves ${escapeHtml(ofSchool(name))}${club.city ? `, à ${escapeHtml(club.city)}` : ""}, membre du réseau de l’Association YOUTH CLUBs.</p>
+      ${facts.length ? `<dl class="club-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>` : ""}
+      <div class="actions">${actions}</div>
     </div>${art}
   </div>
 </section>
 ${club.about || history.length ? `
 <section class="section club-section" id="about" aria-labelledby="about-title">
   <div class="wrap club-about">
-    <h2 id="about-title" data-reveal>${history.length ? "L’histoire du club" : "À propos du club"}</h2>
+    <h2 id="about-title">${history.length ? "L’histoire du club" : "À propos du club"}</h2>
     <div>
-      ${club.about ? `<p class="club-about__text" data-reveal>${escapeHtml(club.about)}</p>` : ""}
+      ${club.about ? `<p class="club-about__text">${escapeHtml(club.about)}</p>` : ""}
       ${history.length ? `<ol class="club-history">${history.map(renderHistoryItem).join("")}
       </ol>` : ""}
     </div>
@@ -186,9 +182,9 @@ ${club.about || history.length ? `
 </section>` : ""}
 <section class="section club-section" id="evenements" aria-labelledby="evt-title">
   <div class="wrap">
-    <h2 id="evt-title" data-reveal>Événements du club</h2>
+    <h2 id="evt-title">Événements du club</h2>
     ${events.length ? `<div class="events${events.length === 1 ? " events--solo" : ""}">${events.map(renderEventCard).join("")}
-    </div>` : `<div class="club-empty" data-reveal>
+    </div>` : `<div class="club-empty">
       <span class="club-empty__icon">${icon("calendar-blank")}</span>
       <div><h3>Aucun événement annoncé pour le moment</h3><p>Les rendez-vous du club apparaîtront ici dès leur publication.</p>
       <a class="link" href="${root}evenements">Voir les projets de l’association${icon("arrow-right")}</a></div>
@@ -198,28 +194,21 @@ ${club.about || history.length ? `
 ${partners.length ? `
 <section class="section club-section" id="partenaires-locaux" aria-labelledby="ptn-title">
   <div class="wrap">
-    <h2 id="ptn-title" data-reveal>Partenaires du club</h2>
+    <h2 id="ptn-title">Partenaires du club</h2>
     <ul class="club-partners">${partners.map(renderPartner).join("")}
     </ul>
   </div>
 </section>` : ""}
-<section class="sp-cta" aria-labelledby="cta-title">
+<section class="club-fin" aria-labelledby="cta-title">
   <div class="wrap">
-    <div class="sp-cta__head">
-      <h2 id="cta-title" data-reveal>${joinOpen ? "Les adhésions sont ouvertes" : "Rejoindre le club"}</h2>
-      <p data-reveal>${joinOpen
-        ? "Le formulaire d’adhésion du club est ouvert. Tu es dans un autre établissement ? Cherche ton club dans la liste."
-        : "Le formulaire d’adhésion du club n’est pas ouvert en ligne pour le moment, mais tu peux écrire à l’association."}</p>
-    </div>
-    <div class="paths">${joinOpen
-      ? renderPath({ href: "rejoindre/", photo: `${root}assets/img/hero/salle-3-640.webp`, focus: "62% 30%", who: "Je suis élève ici", title: "Remplis le formulaire d’adhésion", go: "Rejoindre le club" })
-      : renderPath({ href: `${root}contact`, photo: `${root}assets/img/hero/salle-3-640.webp`, focus: "62% 30%", who: "Je suis élève ici", title: "Écris-nous pour rejoindre ce club", go: "Nous contacter" })}${renderPath({ href: `${root}rejoindre#ecoles`, photo: `${root}assets/img/hero/axe-4-640.webp`, focus: "45% 30%", who: "Je suis ailleurs", title: "Trouve le YOUTH CLUB de ton établissement", go: "Voir tous les clubs", delay: 120 })}
-    </div>
+    <h2 id="cta-title">${joinOpen ? "Les adhésions sont ouvertes" : `Tu es élève ici ? Écris-nous.`}</h2>
+    <div class="actions">${joinOpen ? button("rejoindre/", "Remplir le formulaire", "ghost") : button(joinMail(name), "Écrire pour rejoindre", "ghost")}<a class="duo__lien" href="${root}rejoindre#ecoles">Voir les autres clubs</a></div>
   </div>
 </section>`;
 
   return renderPage({
     root,
+    url: `clubs/${club.slug}/`,
     title: `${displayName} · Association YOUTH CLUBs`,
     description: `${displayName}${club.city ? `, à ${club.city}` : ""} : la page du club, membre du réseau de l’Association YOUTH CLUBs.`,
     body,
@@ -299,7 +288,7 @@ function renderFormPage(club, formId, form, apiBaseUrl) {
       <form id="applyForm" class="form-grid" novalidate>${form.fields.map(renderFormField).join("")}
         <p class="form-state" id="formState" role="alert"></p>
         <div class="form-actions">
-          <button type="submit" class="btn btn--primary" id="formSubmitBtn"><span id="formSubmitLabel">Envoyer</span><span class="btn__arrow">${icon("arrow-right")}</span></button>
+          <button type="submit" class="btn btn--primary" id="formSubmitBtn"><span id="formSubmitLabel">Envoyer</span></button>
           <p class="form-note">Si tu as moins de 18 ans, demande d’abord l’accord d’un parent. N’écris rien de confidentiel.</p>
         </div>
       </form>
@@ -315,7 +304,7 @@ function renderFormPage(club, formId, form, apiBaseUrl) {
     <div class="page-hero__copy">
       ${backLink(clubHome, displayName)}
       ${animatedTitle(title)}
-      ${isOpen ? `<p class="lede" data-reveal>Remplis ce formulaire pour envoyer ta candidature au club.</p>` : ""}
+      ${isOpen ? `<p class="lede">Remplis ce formulaire pour envoyer ta candidature au club.</p>` : ""}
     </div>
   </div>
 </section>
@@ -327,6 +316,8 @@ function renderFormPage(club, formId, form, apiBaseUrl) {
 
   return renderPage({
     root,
+    url: formId === "join" ? `clubs/${club.slug}/rejoindre/` : `clubs/${club.slug}/equipes/${formId.replace("team_", "")}/`,
+    noindex: !isOpen,
     title: `${title} · ${displayName}`,
     description: `${title}, ${displayName}.`,
     body,
@@ -451,12 +442,14 @@ function renderFormScript(club, formId, apiBaseUrl) {
 
 function renderSchoolCard(club) {
   return `      <a href="clubs/${escapeHtml(club.slug)}/" class="school-card">
-        <div class="school-card-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 10v6c0 1.5 2.7 3 6 3s6-1.5 6-3v-6"/></svg>
-        </div>
         <h3>${escapeHtml(club.name)}</h3>
         <p>${escapeHtml(club.city)}</p>
       </a>`;
 }
 
-module.exports = { renderClubPage, renderSchoolCard, renderFormPage };
+// The wall of names on the home page.
+function renderClubName(club) {
+  return `      <li><a href="clubs/${escapeHtml(club.slug)}/">${escapeHtml(club.name)}</a> <span>${escapeHtml(club.city)}</span></li>`;
+}
+
+module.exports = { renderClubName, renderClubPage, renderSchoolCard, renderFormPage };

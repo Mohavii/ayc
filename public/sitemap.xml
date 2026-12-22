@@ -8,4 +8,15 @@
   <url><loc>https://associationyouthclubs.org/partenaires</loc></url>
   <url><loc>https://associationyouthclubs.org/rejoindre</loc></url>
   <url><loc>https://associationyouthclubs.org/contact</loc></url>
+  <url><loc>https://associationyouthclubs.org/confidentialite</loc></url>
+  <!-- CLUBS_START -->
+  <url><loc>https://associationyouthclubs.org/clubs/labc/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/lh2/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/liayc/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/lpbt/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/lph/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/lpm/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/lpm9/</loc></url>
+  <url><loc>https://associationyouthclubs.org/clubs/lpse/</loc></url>
+  <!-- CLUBS_END -->
 </urlset>

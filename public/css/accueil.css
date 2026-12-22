@@ -49,6 +49,7 @@
 .js [data-reveal].is-in{transition-duration:.42s;transition-delay:calc(var(--d,0) * .5ms)}
 .js [data-stagger]>*{transform:translateY(16px)}
 .js [data-stagger].is-in>*{transition-duration:.4s;transition-delay:calc(var(--i,0) * 35ms)}
+.js [data-reveal].is-in,.js [data-stagger].is-in>*{transform:none}
 
 @media (prefers-reduced-motion:reduce){.path__media img,.path__arw{transition:none}}
 
@@ -110,7 +111,6 @@
 .ph__ax:nth-child(3){--c:#5FD08E}
 .ph__ax:nth-child(4){--c:#A8CBF7}
 .ph__ax:nth-child(5){--c:#F7A420}
-.ph__ax b{font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--c)}
 /* le rail, et le trait qui s'y remplit pendant l'axe en cours */
 .ph__ax::before,.ph__ax::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px}
 .ph__ax::before{background:rgba(255,255,255,.22)}
@@ -171,7 +171,9 @@
   .ph__actions .xl{justify-content:center}
   .ph__axes{display:flex;flex-wrap:nowrap;gap:6px;overflow:visible;padding-right:64px}
   .ph__ax{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;font-size:0}
-  .ph__ax b{font-size:.82rem}
+  .ph__ax span{position:absolute;left:0;top:12px;font-size:.95rem;white-space:nowrap;opacity:0}
+  .ph__ax:nth-child(n+4) span{left:auto;right:0}
+  .ph__ax.is-on span{opacity:1}
   .ph__pause{flex:0 0 44px}
   .sp__awards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 8px;width:100%}
   .sp-award{padding:0 24px}
@@ -293,3 +295,52 @@
 }
 /* noms d'axes lisibles même sur une zone claire de la photo */
 .ph__ax{color:#fff;text-shadow:0 1px 2px rgba(39,40,99,.9),0 0 10px rgba(39,40,99,.85)}
+
+/* ==========================================================================
+   L'affiche (décembre 2026) : sections de l'accueil sous le héros
+   ========================================================================== */
+.ph-proof.mur{border-bottom:0;padding-bottom:var(--section-y)}
+.mur h2{font-size:clamp(1.3rem,1.1rem + .8vw,1.7rem)}
+.mur__noms{display:flex;flex-wrap:wrap;gap:4px clamp(20px,3vw,44px);margin:20px 0 0;padding:0;list-style:none}
+.mur__noms li{display:inline-flex;align-items:baseline;gap:10px}
+.mur__noms a{color:var(--ink);font:800 clamp(1.75rem,.7rem + 3.5vw,3.9rem)/1.16 var(--font-display);letter-spacing:-.04em;text-decoration:none}
+.mur__noms a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.12em}
+.mur__noms span{color:var(--ink-2);font-size:1rem}
+.mur__note{max-width:38rem;margin-top:32px;color:var(--ink-2);font-size:1.1rem;line-height:1.55}
+.mur__note a{color:var(--ink);font-weight:600;text-underline-offset:4px}
+
+/* les cinq axes : une rangée de portes cloutées */
+.portes{padding-block:var(--section-y)}
+.portes__intro{max-width:34rem;margin-top:16px;color:var(--ink-2);font-size:1.15rem;line-height:1.55}
+.portes__rang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:clamp(32px,4vw,56px) 0 0;padding:0;list-style:none}
+.portes__rang li{display:grid}
+.porte{position:relative;display:flex;flex-direction:column;min-height:480px;padding:72px 24px 32px;border-radius:999px 999px 0 0;background:var(--c);color:var(--t);text-decoration:none}
+/* les clous : une bordure en pointillés qui suit l'arche */
+.porte::before{content:"";position:absolute;inset:10px;border:5px dotted currentColor;border-bottom:0;border-radius:999px 999px 0 0;opacity:.42;pointer-events:none}
+.porte svg{width:92px;height:92px;margin:0 auto auto}
+.porte .axis-fill{fill:currentColor;opacity:.18}
+.porte__trait{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.porte h3{margin-top:32px;color:inherit;font-weight:700;font-size:1.55rem;line-height:1.08}
+.porte p{margin-top:12px;font-size:1.02rem;line-height:1.45}
+.porte:hover::before,.porte:focus-visible::before{opacity:1}
+.porte:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.porte--1{--c:var(--ax-o);--t:var(--ink)}.porte--2{--c:var(--ax-r);--t:#fff}.porte--3{--c:var(--ax-v);--t:#fff}.porte--4{--c:var(--ax-b);--t:#fff}.porte--5{--c:var(--ax-j);--t:var(--ink)}
+@media (max-width:1080px){
+  .portes__rang{grid-template-columns:minmax(0,1fr);gap:8px}
+  .porte{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:20px;align-items:center;min-height:0;padding:28px 32px 28px 40px;border-radius:999px 0 0 999px}
+  .porte::before{inset:8px;border:4px dotted currentColor;border-right:0;border-radius:999px 0 0 999px}
+  .porte svg{grid-row:1/3;width:72px;height:72px;margin:0}
+  .porte h3{margin:0;align-self:end}.porte p{margin-top:6px;align-self:start}
+}
+
+.story{background:#E6EEF8}
+.story__sticky{animation:none!important}
+
+/* les 5H : une seule initiale pour cinq mots */
+.cinqh{background:var(--ax-j);color:var(--ink);padding-block:clamp(56px,6vw,88px)}
+.cinqh__grille{--u:clamp(2.5rem,.6rem + 5vw,5.2rem);display:grid;grid-template-columns:auto minmax(0,auto) minmax(0,1fr);align-items:center;column-gap:.4rem}
+.cinqh__h{font:800 calc(var(--u) * 6.55)/.74 var(--font-display);letter-spacing:-.07em}
+.cinqh__mots{margin:0;padding:0;list-style:none;font:800 var(--u)/.96 var(--font-display);letter-spacing:-.05em}
+.cinqh__texte{display:grid;gap:16px;max-width:20rem;margin-left:auto;font-size:1.15rem;line-height:1.5}
+.cinqh h2{font-size:1.9rem}
+@media (max-width:1080px){.cinqh__grille{--u:clamp(2.2rem,9.4vw,4.6rem);grid-template-columns:auto minmax(0,1fr)}.cinqh__h{font-size:calc(var(--u) * 6.2)}.cinqh__h{margin-left:-.05em}.cinqh__texte{grid-column:1/-1;margin:40px 0 0}}

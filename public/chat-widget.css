@@ -161,3 +161,9 @@
   .ayc-chat-root { bottom: 16px; right: 16px; }
   .ayc-chat-panel { width: calc(100vw - 32px); height: calc(100vh - 120px); }
 }
+
+.ayc-chat-header-sub a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 760px) {
+  .ayc-chat-toggle { transition: transform .25s, opacity .25s; }
+  .ayc-chat-root.is-tucked .ayc-chat-toggle:not(:focus-visible) { transform: translateY(90px); opacity: 0; pointer-events: none; }
+}
